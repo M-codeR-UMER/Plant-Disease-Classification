@@ -5,7 +5,7 @@ env/
 ENV/
 
 # Dataset & Kaggle Outputs (prevents GitHub file size errors)
-dataset/
+.dataset/
 data/
 kaggle_output/
 *.zip
