@@ -1,0 +1,52 @@
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Dataset & Kaggle Outputs (prevents GitHub file size errors)
+dataset/
+data/
+kaggle_output/
+*.zip
+*.tar.gz
+*.7z
+
+# Trained Model Weights & Large Artifacts
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.keras
+*.onnx
+*.pkl
+*.joblib
+checkpoints/
+runs/
+logs/
+wandb/
+
+# Python Cache & Build Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Environment Variables & API Credentials (Security)
+.env
+.env.*
+kaggle.json
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
