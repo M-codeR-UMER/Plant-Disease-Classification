@@ -1,0 +1,30 @@
+{
+  "model_name": "PlantDiseaseCNN",
+  "version": "1.0.0",
+  "architecture_type": "custom_cnn_from_scratch",
+  "pretrained": false,
+  "num_classes": 38,
+  "in_channels": 3,
+  "image_size": 160,
+  "normalize_mean": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "normalize_std": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "dropout_features": 0.35,
+  "dropout_hidden": 0.25,
+  "conv_channels": [
+    32,
+    64,
+    128,
+    256,
+    384
+  ],
+  "classifier_hidden_dim": 256,
+  "total_parameters": 2167046
+}

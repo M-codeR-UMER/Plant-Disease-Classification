@@ -50,3 +50,9 @@ kaggle.json
 .idea/
 .DS_Store
 Thumbs.db
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/tsconfig.tsbuildinfo
+kaggle_output/
+results/figures/sample_predictions.png

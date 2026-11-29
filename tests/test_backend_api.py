@@ -1,0 +1,117 @@
+"""End-to-end FastAPI backend verification against a live Uvicorn server."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import requests
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+BASE_URL = "http://127.0.0.1:8765"
+
+
+def wait_for_server(timeout_s: float = 30.0) -> None:
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        try:
+            r = requests.get(f"{BASE_URL}/health", timeout=2)
+            if r.status_code == 200 and r.json().get("model_loaded"):
+                return
+        except requests.RequestException:
+            pass
+        time.sleep(0.5)
+    raise RuntimeError("Uvicorn server did not become healthy within timeout.")
+
+
+def main() -> None:
+    test_img = REPO_ROOT / ".dataset" / "test" / "test" / "AppleCedarRust1.JPG"
+    assert test_img.exists(), f"Test image missing: {test_img}"
+
+    proc = subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app.main:app",
+            "--app-dir",
+            str(REPO_ROOT / "backend"),
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8765",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    try:
+        wait_for_server()
+
+        r_root = requests.get(f"{BASE_URL}/", timeout=5)
+        assert r_root.status_code == 200, r_root.text
+
+        r_health = requests.get(f"{BASE_URL}/health", timeout=5)
+        assert r_health.status_code == 200, r_health.text
+        health = r_health.json()
+        assert health["model_loaded"] is True, health
+        assert health["num_classes"] == 38, health
+
+        r_info = requests.get(f"{BASE_URL}/api/model-info", timeout=5)
+        assert r_info.status_code == 200, r_info.text
+        info = r_info.json()
+        assert info["model_name"] == "PlantDiseaseCNN"
+        assert info["pretrained"] is False
+        assert info["num_classes"] == 38
+
+        with test_img.open("rb") as f:
+            r_pred = requests.post(
+                f"{BASE_URL}/api/predict",
+                files={"file": ("AppleCedarRust1.JPG", f, "image/jpeg")},
+                timeout=10,
+            )
+        assert r_pred.status_code == 200, r_pred.text
+        pred = r_pred.json()
+        assert len(pred["top_3"]) == 3
+        print(
+            f"Prediction for {test_img.name}: {pred['predicted_class']} "
+            f"({pred['confidence']*100:.2f}% in {pred['inference_time_ms']} ms)"
+        )
+
+        r_bad = requests.post(
+            f"{BASE_URL}/api/predict",
+            files={"file": ("corrupt.jpg", b"not-a-real-image", "image/jpeg")},
+            timeout=5,
+        )
+        assert r_bad.status_code == 400, r_bad.text
+
+        r_ext = requests.post(
+            f"{BASE_URL}/api/predict",
+            files={"file": ("notes.txt", b"hello", "text/plain")},
+            timeout=5,
+        )
+        assert r_ext.status_code == 400, r_ext.text
+
+        r_res = requests.get(f"{BASE_URL}/api/results", timeout=5)
+        assert r_res.status_code == 200, r_res.text
+        assert r_res.json()["metrics"]["accuracy"] > 0.99
+
+        r_fig = requests.get(f"{BASE_URL}/api/results/figures", timeout=5)
+        assert r_fig.status_code == 200, r_fig.text
+        figs = r_fig.json()
+        assert figs["count"] == 10, f"Expected 10 figures, got {figs['count']}"
+
+        print("All live FastAPI backend endpoint tests passed!")
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+if __name__ == "__main__":
+    main()

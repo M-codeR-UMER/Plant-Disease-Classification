@@ -1,0 +1,631 @@
+{
+  "test_predictions": [
+    {
+      "filename": "AppleCedarRust1.JPG",
+      "predicted_class": "Apple___Cedar_apple_rust",
+      "confidence": 0.99996,
+      "top_3": [
+        {
+          "class_name": "Apple___Cedar_apple_rust",
+          "confidence": 0.99996
+        },
+        {
+          "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "confidence": 3.1e-05
+        },
+        {
+          "class_name": "Pepper,_bell___healthy",
+          "confidence": 6e-06
+        }
+      ]
+    },
+    {
+      "filename": "AppleCedarRust2.JPG",
+      "predicted_class": "Apple___Cedar_apple_rust",
+      "confidence": 0.999947,
+      "top_3": [
+        {
+          "class_name": "Apple___Cedar_apple_rust",
+          "confidence": 0.999947
+        },
+        {
+          "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "confidence": 5e-05
+        },
+        {
+          "class_name": "Peach___Bacterial_spot",
+          "confidence": 1e-06
+        }
+      ]
+    },
+    {
+      "filename": "AppleCedarRust3.JPG",
+      "predicted_class": "Apple___Cedar_apple_rust",
+      "confidence": 0.999934,
+      "top_3": [
+        {
+          "class_name": "Apple___Cedar_apple_rust",
+          "confidence": 0.999934
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 4e-05
+        },
+        {
+          "class_name": "Cherry_(including_sour)___Powdery_mildew",
+          "confidence": 1.6e-05
+        }
+      ]
+    },
+    {
+      "filename": "AppleCedarRust4.JPG",
+      "predicted_class": "Apple___Cedar_apple_rust",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Apple___Cedar_apple_rust",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Corn_(maize)___Northern_Leaf_Blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "AppleScab1.JPG",
+      "predicted_class": "Apple___Apple_scab",
+      "confidence": 0.999985,
+      "top_3": [
+        {
+          "class_name": "Apple___Apple_scab",
+          "confidence": 0.999985
+        },
+        {
+          "class_name": "Apple___Cedar_apple_rust",
+          "confidence": 1e-05
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 2e-06
+        }
+      ]
+    },
+    {
+      "filename": "AppleScab2.JPG",
+      "predicted_class": "Apple___Apple_scab",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Apple___Apple_scab",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Apple___healthy",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "AppleScab3.JPG",
+      "predicted_class": "Apple___Apple_scab",
+      "confidence": 0.999843,
+      "top_3": [
+        {
+          "class_name": "Apple___Apple_scab",
+          "confidence": 0.999843
+        },
+        {
+          "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "confidence": 0.000155
+        },
+        {
+          "class_name": "Potato___Early_blight",
+          "confidence": 2e-06
+        }
+      ]
+    },
+    {
+      "filename": "CornCommonRust1.JPG",
+      "predicted_class": "Corn_(maize)___Common_rust_",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Corn_(maize)___Common_rust_",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "CornCommonRust2.JPG",
+      "predicted_class": "Corn_(maize)___Common_rust_",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Corn_(maize)___Common_rust_",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "CornCommonRust3.JPG",
+      "predicted_class": "Corn_(maize)___Common_rust_",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Corn_(maize)___Common_rust_",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "PotatoEarlyBlight1.JPG",
+      "predicted_class": "Potato___Early_blight",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Potato___Early_blight",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Septoria_leaf_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "PotatoEarlyBlight2.JPG",
+      "predicted_class": "Potato___Early_blight",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Potato___Early_blight",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Septoria_leaf_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "PotatoEarlyBlight3.JPG",
+      "predicted_class": "Potato___Early_blight",
+      "confidence": 0.999968,
+      "top_3": [
+        {
+          "class_name": "Potato___Early_blight",
+          "confidence": 0.999968
+        },
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 2.8e-05
+        },
+        {
+          "class_name": "Potato___Late_blight",
+          "confidence": 3e-06
+        }
+      ]
+    },
+    {
+      "filename": "PotatoEarlyBlight4.JPG",
+      "predicted_class": "Potato___Early_blight",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Potato___Early_blight",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Septoria_leaf_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "PotatoEarlyBlight5.JPG",
+      "predicted_class": "Potato___Early_blight",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Potato___Early_blight",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Septoria_leaf_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Strawberry___Leaf_scorch",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "PotatoHealthy1.JPG",
+      "predicted_class": "Potato___healthy",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Potato___healthy",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Soybean___healthy",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Pepper,_bell___healthy",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "PotatoHealthy2.JPG",
+      "predicted_class": "Potato___healthy",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Potato___healthy",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Soybean___healthy",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Pepper,_bell___healthy",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoEarlyBlight1.JPG",
+      "predicted_class": "Tomato___Early_blight",
+      "confidence": 0.992932,
+      "top_3": [
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 0.992932
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.005122
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.001707
+        }
+      ]
+    },
+    {
+      "filename": "TomatoEarlyBlight2.JPG",
+      "predicted_class": "Tomato___Late_blight",
+      "confidence": 0.52887,
+      "top_3": [
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.52887
+        },
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 0.455508
+        },
+        {
+          "class_name": "Tomato___Leaf_Mold",
+          "confidence": 0.015122
+        }
+      ]
+    },
+    {
+      "filename": "TomatoEarlyBlight3.JPG",
+      "predicted_class": "Tomato___Early_blight",
+      "confidence": 0.99904,
+      "top_3": [
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 0.99904
+        },
+        {
+          "class_name": "Tomato___Target_Spot",
+          "confidence": 0.000395
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.000384
+        }
+      ]
+    },
+    {
+      "filename": "TomatoEarlyBlight4.JPG",
+      "predicted_class": "Tomato___Early_blight",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoEarlyBlight5.JPG",
+      "predicted_class": "Tomato___Early_blight",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Late_blight",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Septoria_leaf_spot",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoEarlyBlight6.JPG",
+      "predicted_class": "Tomato___Early_blight",
+      "confidence": 0.990913,
+      "top_3": [
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 0.990913
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.007474
+        },
+        {
+          "class_name": "Tomato___Target_Spot",
+          "confidence": 0.001258
+        }
+      ]
+    },
+    {
+      "filename": "TomatoHealthy1.JPG",
+      "predicted_class": "Tomato___healthy",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Tomato___healthy",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Target_Spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Cherry_(including_sour)___Powdery_mildew",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoHealthy2.JPG",
+      "predicted_class": "Tomato___healthy",
+      "confidence": 0.99968,
+      "top_3": [
+        {
+          "class_name": "Tomato___healthy",
+          "confidence": 0.99968
+        },
+        {
+          "class_name": "Apple___healthy",
+          "confidence": 0.000279
+        },
+        {
+          "class_name": "Squash___Powdery_mildew",
+          "confidence": 1.2e-05
+        }
+      ]
+    },
+    {
+      "filename": "TomatoHealthy3.JPG",
+      "predicted_class": "Tomato___healthy",
+      "confidence": 0.999969,
+      "top_3": [
+        {
+          "class_name": "Tomato___healthy",
+          "confidence": 0.999969
+        },
+        {
+          "class_name": "Tomato___Target_Spot",
+          "confidence": 3e-05
+        },
+        {
+          "class_name": "Cherry_(including_sour)___Powdery_mildew",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoHealthy4.JPG",
+      "predicted_class": "Tomato___healthy",
+      "confidence": 0.999999,
+      "top_3": [
+        {
+          "class_name": "Tomato___healthy",
+          "confidence": 0.999999
+        },
+        {
+          "class_name": "Tomato___Target_Spot",
+          "confidence": 1e-06
+        },
+        {
+          "class_name": "Potato___healthy",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoYellowCurlVirus1.JPG",
+      "predicted_class": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "confidence": 0.999992,
+      "top_3": [
+        {
+          "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "confidence": 0.999992
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 7e-06
+        },
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoYellowCurlVirus2.JPG",
+      "predicted_class": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Spider_mites Two-spotted_spider_mite",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoYellowCurlVirus3.JPG",
+      "predicted_class": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "confidence": 0.997089,
+      "top_3": [
+        {
+          "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "confidence": 0.997089
+        },
+        {
+          "class_name": "Tomato___Leaf_Mold",
+          "confidence": 0.002902
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 8e-06
+        }
+      ]
+    },
+    {
+      "filename": "TomatoYellowCurlVirus4.JPG",
+      "predicted_class": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Cherry_(including_sour)___Powdery_mildew",
+          "confidence": 0.0
+        }
+      ]
+    },
+    {
+      "filename": "TomatoYellowCurlVirus5.JPG",
+      "predicted_class": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "confidence": 0.999795,
+      "top_3": [
+        {
+          "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "confidence": 0.999795
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.000159
+        },
+        {
+          "class_name": "Tomato___Early_blight",
+          "confidence": 4.3e-05
+        }
+      ]
+    },
+    {
+      "filename": "TomatoYellowCurlVirus6.JPG",
+      "predicted_class": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+      "confidence": 1.0,
+      "top_3": [
+        {
+          "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "confidence": 1.0
+        },
+        {
+          "class_name": "Cherry_(including_sour)___Powdery_mildew",
+          "confidence": 0.0
+        },
+        {
+          "class_name": "Tomato___Bacterial_spot",
+          "confidence": 0.0
+        }
+      ]
+    }
+  ]
+}

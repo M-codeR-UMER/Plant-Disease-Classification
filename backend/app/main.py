@@ -1,0 +1,78 @@
+"""FastAPI application entrypoint for PlantCare AI."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from app.api.routes import health, model_info, prediction, results
+from app.core.config import get_settings
+from app.services.model_service import ModelService
+from app.services.prediction_service import PredictionService
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    model_service = ModelService(settings)
+    try:
+        model_service.load()
+    except Exception as exc:
+        logger.exception("Failed to load model on startup: %s", exc)
+    app.state.settings = settings
+    app.state.model_service = model_service
+    app.state.prediction_service = PredictionService(model_service)
+    yield
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description="Plant Disease Detection API powered by a Custom PyTorch CNN trained from scratch.",
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    figures_dir = settings.results_dir / "figures"
+    if figures_dir.exists():
+        app.mount(
+            "/static/figures",
+            StaticFiles(directory=str(figures_dir)),
+            name="figures",
+        )
+
+    app.include_router(health.router)
+    app.include_router(model_info.router)
+    app.include_router(prediction.router)
+    app.include_router(results.router)
+
+    @app.get("/", tags=["Root"])
+    async def root():
+        return {
+            "name": settings.app_name,
+            "version": settings.app_version,
+            "status": "running",
+            "docs_url": "/docs",
+            "health_url": "/health",
+        }
+
+    return app
+
+
+app = create_app()

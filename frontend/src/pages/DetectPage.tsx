@@ -1,0 +1,333 @@
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  ImagePlus,
+  Loader2,
+  RotateCcw,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { useRef, useState } from "react";
+import { api } from "../services/api";
+import type { PredictionResponse } from "../types/api";
+
+export function DetectPage() {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<PredictionResponse | null>(null);
+
+  const handleFile = (file: File | undefined) => {
+    if (!file) return;
+    const validTypes = ["image/jpeg", "image/jpg", "image/png"];
+    const validExt = /\.(jpg|jpeg|png)$/i.test(file.name);
+    if (!validTypes.includes(file.type) && !validExt) {
+      setError("Please select a valid JPG, JPEG, or PNG leaf image.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("File size must be 10 MB or smaller.");
+      return;
+    }
+
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setResult(null);
+    setError(null);
+  };
+
+  const handleReset = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setResult(null);
+    setError(null);
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const handlePredict = async () => {
+    if (!selectedFile) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const prediction = await api.predictDisease(selectedFile);
+      setResult(prediction);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Prediction request failed. Please verify the backend is running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-[#122B1E] sm:text-3xl">
+          Leaf Disease Detection Workbench
+        </h1>
+        <p className="mt-1.5 text-sm text-[#4A6355]">
+          Upload a plant leaf photograph to run live inference through the
+          custom PyTorch CNN backend.
+        </p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Upload & Specimen Preview */}
+        <div className="rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs lg:col-span-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#4A6355]">
+              1. Specimen Input
+            </h2>
+            {selectedFile && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-[#4A6355] hover:bg-[#EDF3EA] hover:text-[#122B1E]"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Remove
+              </button>
+            )}
+          </div>
+
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            className="hidden"
+            onChange={(e) => handleFile(e.target.files?.[0])}
+          />
+
+          {!previewUrl ? (
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragActive(true);
+              }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragActive(false);
+                handleFile(e.dataTransfer.files?.[0]);
+              }}
+              onClick={() => inputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  inputRef.current?.click();
+                }
+              }}
+              className={`flex min-h-[280px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition ${
+                dragActive
+                  ? "border-[#1B6B43] bg-[#E5F2E1]"
+                  : "border-[#C4D7BE] bg-[#F7F9F5] hover:border-[#1B6B43] hover:bg-[#EDF3EA]"
+              }`}
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B6B43]/10 text-[#1B6B43]">
+                <ImagePlus className="h-6 w-6" />
+              </div>
+              <p className="mt-4 text-sm font-semibold text-[#122B1E]">
+                Drag and drop a leaf image here, or click to browse
+              </p>
+              <p className="mt-1 text-xs text-[#4A6355]">
+                Supports JPG, JPEG, and PNG up to 10 MB
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="overflow-hidden rounded-2xl border border-[#D7E4D1] bg-[#F7F9F5]">
+                <img
+                  src={previewUrl}
+                  alt="Selected leaf specimen"
+                  className="mx-auto max-h-[300px] w-full object-contain"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A6355]">
+                <span className="truncate font-mono">{selectedFile?.name}</span>
+                <span className="font-mono">
+                  {selectedFile ? `${(selectedFile.size / 1024).toFixed(1)} KB` : ""}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={!selectedFile || loading}
+              onClick={handlePredict}
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1B6B43] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#145233] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Running CNN Inference...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  Analyze Leaf
+                </>
+              )}
+            </button>
+            {selectedFile && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => inputRef.current?.click()}
+                className="rounded-xl border border-[#C4D7BE] bg-white px-4 py-3 text-sm font-medium text-[#122B1E] hover:bg-[#EDF3EA]"
+              >
+                Replace
+              </button>
+            )}
+          </div>
+
+          {loading && (
+            <p className="mt-3 text-xs text-[#4A6355]">
+              Note: If the Render free-tier backend was asleep, the first
+              request may take up to 30 seconds while the server wakes up.
+            </p>
+          )}
+        </div>
+
+        {/* Diagnostic Output */}
+        <div className="rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs lg:col-span-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#4A6355]">
+              2. Diagnostic Output
+            </h2>
+            {result && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-[#4A6355] hover:bg-[#EDF3EA]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </button>
+            )}
+          </div>
+
+          {error && (
+            <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+              <div>
+                <p className="font-semibold">Inference Error</p>
+                <p className="mt-0.5 text-xs leading-relaxed">{error}</p>
+              </div>
+            </div>
+          )}
+
+          {!error && !result && !loading && (
+            <div className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-[#E5EDE1] bg-[#F7F9F5] p-6 text-center">
+              <p className="text-sm font-semibold text-[#122B1E]">
+                Awaiting Specimen Analysis
+              </p>
+              <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#4A6355]">
+                Upload a leaf image on the left and click Analyze Leaf to view
+                the predicted disease class, confidence score, and Top-3
+                probability breakdown.
+              </p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="flex min-h-[280px] flex-col items-center justify-center rounded-2xl border border-[#E5EDE1] bg-[#F7F9F5] p-6 text-center">
+              <Loader2 className="h-8 w-8 animate-spin text-[#1B6B43]" />
+              <p className="mt-3 text-sm font-semibold text-[#122B1E]">
+                Processing 160×160 RGB Tensor
+              </p>
+              <p className="mt-1 text-xs text-[#4A6355]">
+                Evaluating 5 convolutional feature blocks...
+              </p>
+            </div>
+          )}
+
+          {result && (
+            <div className="space-y-5">
+              <div
+                className={`rounded-2xl border p-5 ${
+                  result.is_healthy
+                    ? "border-emerald-200 bg-emerald-50/70"
+                    : "border-amber-200 bg-amber-50/70"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                      result.is_healthy
+                        ? "bg-emerald-600 text-white"
+                        : "bg-amber-600 text-white"
+                    }`}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {result.is_healthy ? "Healthy Leaf" : "Disease Detected"}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-mono text-xs text-[#4A6355]">
+                    <Clock className="h-3.5 w-3.5" />
+                    {result.inference_time_ms} ms
+                  </span>
+                </div>
+
+                <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-[#4A6355]">
+                  {result.plant}
+                </p>
+                <h3 className="mt-0.5 text-2xl font-extrabold text-[#122B1E]">
+                  {result.disease}
+                </h3>
+                <p className="mt-2 font-mono text-xs text-[#4A6355]">
+                  Class ID: {result.predicted_class} · Confidence:{" "}
+                  <strong className="text-[#122B1E]">
+                    {(result.confidence * 100).toFixed(2)}%
+                  </strong>
+                </p>
+              </div>
+
+              <div>
+                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#4A6355]">
+                  Top 3 Predictions
+                </h4>
+                <div className="space-y-3">
+                  {result.top_3.map((item, idx) => {
+                    const pct = (item.confidence * 100).toFixed(2);
+                    return (
+                      <div
+                        key={item.class_name}
+                        className="rounded-xl border border-[#E5EDE1] bg-[#F7F9F5] p-3.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="font-semibold text-[#122B1E]">
+                            {idx + 1}. {item.plant} — {item.disease}
+                          </span>
+                          <span className="font-mono text-xs font-bold text-[#1B6B43]">
+                            {pct}%
+                          </span>
+                        </div>
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#DCE7D7]">
+                          <div
+                            className="h-full rounded-full bg-[#1B6B43] transition-all duration-300"
+                            style={{ width: `${Math.min(100, item.confidence * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

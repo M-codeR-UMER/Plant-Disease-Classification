@@ -1,0 +1,83 @@
+export interface TopPrediction {
+  class_name: string;
+  plant: string;
+  disease: string;
+  is_healthy: boolean;
+  confidence: number;
+}
+
+export interface PredictionResponse {
+  predicted_class: string;
+  plant: string;
+  disease: string;
+  is_healthy: boolean;
+  confidence: number;
+  top_3: TopPrediction[];
+  inference_time_ms: number;
+  filename?: string;
+}
+
+export interface HealthResponse {
+  status: string;
+  model_loaded: boolean;
+  device: string;
+  cuda_available: boolean;
+  num_classes: number;
+}
+
+export interface ModelInfoResponse {
+  model_name: string;
+  version: string;
+  architecture_type: string;
+  pretrained: boolean;
+  num_classes: number;
+  in_channels: number;
+  image_size: number;
+  total_parameters?: number;
+  class_names: string[];
+}
+
+export interface FigureItem {
+  filename: string;
+  title: string;
+  url: string;
+}
+
+export interface FiguresResponse {
+  count: number;
+  figures: FigureItem[];
+}
+
+export interface EvaluationMetrics {
+  accuracy: number;
+  macro_precision: number;
+  macro_recall: number;
+  macro_f1: number;
+  weighted_precision: number;
+  weighted_recall: number;
+  weighted_f1: number;
+  best_epoch: number;
+  num_validation_samples: number;
+}
+
+export interface TrainingHistory {
+  train_loss: number[];
+  val_loss: number[];
+  train_acc: number[];
+  val_acc: number[];
+  lr: number[];
+}
+
+export interface ResultsResponse {
+  metrics: EvaluationMetrics;
+  training_history: TrainingHistory;
+  classification_report: Record<string, unknown>;
+  predictions: {
+    test_predictions?: Array<{
+      filename: string;
+      predicted_class: string;
+      confidence: number;
+    }>;
+  };
+  evaluation_summary: Record<string, unknown>;
+}

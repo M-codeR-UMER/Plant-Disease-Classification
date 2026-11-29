@@ -1,0 +1,21 @@
+name: External Render Health Keep-Alive
+
+on:
+  schedule:
+    # Ping every 14 minutes during active hours to reduce cold starts
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render /health endpoint
+        env:
+          BACKEND_HEALTH_URL: ${{ secrets.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$BACKEND_HEALTH_URL" ]; then
+            echo "BACKEND_HEALTH_URL secret not configured; skipping."
+            exit 0
+          fi
+          curl -fsSL --max-time 30 "$BACKEND_HEALTH_URL"

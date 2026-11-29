@@ -1,0 +1,56 @@
+{
+  "metrics": {
+    "accuracy": 0.99613,
+    "macro_precision": 0.996182,
+    "macro_recall": 0.996054,
+    "macro_f1": 0.996107,
+    "weighted_precision": 0.996152,
+    "weighted_recall": 0.99613,
+    "weighted_f1": 0.996131,
+    "best_epoch": 19,
+    "num_validation_samples": 17572
+  },
+  "model_config": {
+    "model_name": "PlantDiseaseCNN",
+    "version": "1.0.0",
+    "architecture_type": "custom_cnn_from_scratch",
+    "pretrained": false,
+    "num_classes": 38,
+    "in_channels": 3,
+    "image_size": 160,
+    "normalize_mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "normalize_std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "dropout_features": 0.35,
+    "dropout_hidden": 0.25,
+    "conv_channels": [
+      32,
+      64,
+      128,
+      256,
+      384
+    ],
+    "classifier_hidden_dim": 256,
+    "total_parameters": 2167046
+  },
+  "figures": [
+    "accuracy_curve.png",
+    "classification_report_heatmap.png",
+    "confusion_matrix.png",
+    "correct_incorrect_examples.png",
+    "loss_curve.png",
+    "overall_performance_summary.png",
+    "per_class_f1.png",
+    "per_class_precision.png",
+    "per_class_recall.png",
+    "sample_predictions.png"
+  ],
+  "test_demo_count": 33
+}
