@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Download,
   ExternalLink,
   FileText,
@@ -8,11 +9,13 @@ import {
   Share2,
   Youtube,
 } from "lucide-react";
-import { FilesManager } from "../components/FilesManager";
 
 const GITHUB_URL =
   import.meta.env.VITE_GITHUB_REPO_URL ||
   "https://github.com/M-codeR-UMER/Plant-Disease-Classification";
+
+const KAGGLE_NOTEBOOK_URL =
+  "https://www.kaggle.com/code/albermalikmalber/plant-disease-classification/notebook";
 
 export function AboutPage() {
   const resources = [
@@ -21,6 +24,12 @@ export function AboutPage() {
       desc: "Full PyTorch CNN source code, Kaggle notebook, FastAPI backend, and React frontend.",
       url: GITHUB_URL,
       icon: Github,
+    },
+    {
+      title: "Kaggle Training Notebook",
+      desc: "Reproducible GPU training notebook with AMP, AdamW, ReduceLROnPlateau, and evaluation plots.",
+      url: KAGGLE_NOTEBOOK_URL,
+      icon: BookOpen,
     },
     {
       title: "Trained Model Weights (Releases)",
@@ -170,7 +179,7 @@ export function AboutPage() {
       {/* Project Resources / External Links */}
       <div className="space-y-4">
         <h2 className="text-lg font-bold text-[#122B1E]">Project Resources</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {resources.map((res) => {
             const Icon = res.icon;
             const configured = Boolean(res.url);
@@ -212,8 +221,6 @@ export function AboutPage() {
           })}
         </div>
       </div>
-
-      <FilesManager />
     </div>
   );
 }
