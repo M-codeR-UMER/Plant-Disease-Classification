@@ -104,6 +104,32 @@ def main() -> None:
         figs = r_fig.json()
         assert figs["count"] == 10, f"Expected 10 figures, got {figs['count']}"
 
+        # Test document/slide upload, listing, direct static serving, and path traversal guard
+        r_up = requests.post(
+            f"{BASE_URL}/api/files/upload",
+            files={"file": ("sample_slides.pptx", b"PK\x03\x04dummy-pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation")},
+            timeout=5,
+        )
+        assert r_up.status_code == 200, r_up.text
+        up_data = r_up.json()
+        assert up_data["file_type"] == "slide", up_data
+        assert up_data["url"].startswith("/uploads/"), up_data
+
+        r_list = requests.get(f"{BASE_URL}/api/files", timeout=5)
+        assert r_list.status_code == 200, r_list.text
+        assert any(f["saved_as"] == up_data["saved_as"] for f in r_list.json()["files"])
+
+        r_direct = requests.get(f"{BASE_URL}{up_data['url']}", timeout=5)
+        assert r_direct.status_code == 200 and r_direct.content.startswith(b"PK\x03\x04")
+
+        r_trav = requests.post(f"{BASE_URL}/api/files/open-local/..%5Cmain.py", timeout=5)
+        assert r_trav.status_code in (400, 404), r_trav.text
+
+        # Clean up test artifact from uploads/
+        uploaded_path = REPO_ROOT / "backend" / "uploads" / up_data["saved_as"]
+        if uploaded_path.exists():
+            uploaded_path.unlink()
+
         print("All live FastAPI backend endpoint tests passed!")
     finally:
         proc.terminate()

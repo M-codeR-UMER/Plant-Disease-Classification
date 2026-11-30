@@ -10,19 +10,23 @@ from typing import List
 from pydantic import BaseModel
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseModel):
     app_name: str = "PlantCare AI Backend"
     app_version: str = "1.0.0"
-    environment: str = os.getenv("ENVIRONMENT", "development")
+    environment: str = os.getenv("ENV", os.getenv("ENVIRONMENT", "development"))
 
-    # Paths (resolved relative to repo root by default)
+    # Paths (resolved relative to repo/backend root by default)
     artifacts_dir: Path = Path(
         os.getenv("ARTIFACTS_DIR", str(REPO_ROOT / "artifacts"))
     )
     results_dir: Path = Path(
         os.getenv("RESULTS_DIR", str(REPO_ROOT / "results"))
+    )
+    uploads_dir: Path = Path(
+        os.getenv("UPLOADS_DIR", str(BACKEND_ROOT / "uploads"))
     )
     model_weights_path: Path = Path(
         os.getenv("MODEL_WEIGHTS_PATH", str(REPO_ROOT / "artifacts" / "best_model.pth"))
@@ -34,16 +38,27 @@ class Settings(BaseModel):
     max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "10"))
     allowed_extensions: List[str] = [".jpg", ".jpeg", ".png"]
 
-    # CORS
+    # CORS (supports FRONTEND_ORIGINS or CORS_ORIGINS + Vercel wildcard regex)
     cors_origins_raw: str = os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+        "FRONTEND_ORIGINS",
+        os.getenv(
+            "CORS_ORIGINS",
+            "http://localhost:5173,http://127.0.0.1:5173",
+        ),
+    )
+    cors_origin_regex: str = os.getenv(
+        "CORS_ORIGIN_REGEX",
+        r"https://.*\.vercel\.app",
     )
 
     @property
     def cors_origins(self) -> List[str]:
         origins = [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
-        return origins or ["*"]
+        return origins or ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.strip().lower() == "production"
 
 
 @lru_cache

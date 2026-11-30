@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import health, model_info, prediction, results
+from app.api.routes import files, health, model_info, prediction, results
 from app.core.config import get_settings
 from app.services.model_service import ModelService
 from app.services.prediction_service import PredictionService
@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    settings.uploads_dir.mkdir(parents=True, exist_ok=True)
     model_service = ModelService(settings)
     try:
         model_service.load()
@@ -34,6 +35,8 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
@@ -44,6 +47,7 @@ def create_app() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
+        allow_origin_regex=settings.cors_origin_regex,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -57,10 +61,17 @@ def create_app() -> FastAPI:
             name="figures",
         )
 
+    app.mount(
+        "/uploads",
+        StaticFiles(directory=str(settings.uploads_dir)),
+        name="uploads",
+    )
+
     app.include_router(health.router)
     app.include_router(model_info.router)
     app.include_router(prediction.router)
     app.include_router(results.router)
+    app.include_router(files.router)
 
     @app.get("/", tags=["Root"])
     async def root():

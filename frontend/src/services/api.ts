@@ -1,13 +1,18 @@
 import type {
   FiguresResponse,
+  FilesListResponse,
   HealthResponse,
   ModelInfoResponse,
+  OpenLocalResponse,
   PredictionResponse,
   ResultsResponse,
+  UploadedFileItem,
 } from "../types/api";
 
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -57,4 +62,18 @@ export const api = {
       body: formData,
     });
   },
+  listFiles: () => requestJson<FilesListResponse>("/api/files"),
+  uploadFile: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return requestJson<UploadedFileItem>("/api/files/upload", {
+      method: "POST",
+      body: formData,
+    });
+  },
+  openLocalFile: (savedAs: string) =>
+    requestJson<OpenLocalResponse>(
+      `/api/files/open-local/${encodeURIComponent(savedAs)}`,
+      { method: "POST" }
+    ),
 };

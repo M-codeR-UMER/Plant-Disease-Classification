@@ -56,3 +56,5 @@ frontend/.env
 frontend/tsconfig.tsbuildinfo
 kaggle_output/
 results/figures/sample_predictions.png
+uploads/
+backend/uploads/

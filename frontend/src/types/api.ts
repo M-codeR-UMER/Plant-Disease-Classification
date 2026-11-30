@@ -81,3 +81,25 @@ export interface ResultsResponse {
   };
   evaluation_summary: Record<string, unknown>;
 }
+
+export interface UploadedFileItem {
+  id: string;
+  original_name: string;
+  saved_as: string;
+  file_type: "document" | "slide";
+  url: string;
+  local_path: string;
+  size_bytes: number;
+}
+
+export interface FilesListResponse {
+  count: number;
+  open_local_enabled: boolean;
+  files: UploadedFileItem[];
+}
+
+export interface OpenLocalResponse {
+  status: string;
+  saved_as: string;
+  local_path: string;
+}

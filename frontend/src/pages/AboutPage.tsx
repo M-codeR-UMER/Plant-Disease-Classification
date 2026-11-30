@@ -1,26 +1,32 @@
-import { ExternalLink, FileText, Github, Presentation, Share2, Youtube } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  FileText,
+  Github,
+  Package,
+  Presentation,
+  Share2,
+  Youtube,
+} from "lucide-react";
+import { FilesManager } from "../components/FilesManager";
+
+const GITHUB_URL =
+  import.meta.env.VITE_GITHUB_REPO_URL ||
+  "https://github.com/M-codeR-UMER/Plant-Disease-Classification";
 
 export function AboutPage() {
   const resources = [
     {
       title: "GitHub Repository",
       desc: "Full PyTorch CNN source code, Kaggle notebook, FastAPI backend, and React frontend.",
-      url:
-        import.meta.env.VITE_GITHUB_REPO_URL ||
-        "https://github.com/M-codeR-UMER/Plant-Disease-Classification",
+      url: GITHUB_URL,
       icon: Github,
     },
     {
-      title: "Technical Project Report",
-      desc: "Complete academic report covering architecture math, EDA, training, and deployment.",
-      url: import.meta.env.VITE_REPORT_URL || "",
-      icon: FileText,
-    },
-    {
-      title: "Project Presentation",
-      desc: "Slide deck summarizing problem statement, CNN design, and validation results.",
-      url: import.meta.env.VITE_SLIDES_URL || "",
-      icon: Presentation,
+      title: "Trained Model Weights (Releases)",
+      desc: "Download best_model.pth, final_model.pth, and training checkpoint from GitHub Releases.",
+      url: `${GITHUB_URL}/releases/tag/v1.0.0`,
+      icon: Package,
     },
     {
       title: "YouTube Demonstration",
@@ -30,9 +36,30 @@ export function AboutPage() {
     },
     {
       title: "LinkedIn Project Post",
-      desc: "Project showcase and architectural highlights.",
+      desc: "Project showcase post on LinkedIn with architectural highlights and results summary.",
       url: import.meta.env.VITE_LINKEDIN_URL || "",
       icon: Share2,
+    },
+  ];
+
+  const downloads = [
+    {
+      title: "Technical Project Report (.docx)",
+      desc: "Complete 21-section academic report covering architecture, math, training methodology, and evaluation results.",
+      filename: "PlantCare_AI_Technical_Report.docx",
+      url: `${GITHUB_URL}/raw/main/docs/PlantCare_AI_Technical_Report.docx`,
+      icon: FileText,
+      color: "bg-blue-50 text-blue-700",
+      badgeColor: "bg-blue-100 text-blue-800",
+    },
+    {
+      title: "Project Presentation (.pptx)",
+      desc: "10-slide widescreen presentation covering problem statement, CNN architecture, training curves, and deployment.",
+      filename: "plantcare-ai-presentation.pptx",
+      url: `${GITHUB_URL}/raw/main/docs/plantcare-ai-presentation.pptx`,
+      icon: Presentation,
+      color: "bg-amber-50 text-amber-700",
+      badgeColor: "bg-amber-100 text-amber-800",
     },
   ];
 
@@ -40,7 +67,7 @@ export function AboutPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-[#122B1E] sm:text-3xl">
-          About PlantCare AI & Resources
+          About PlantCare AI &amp; Resources
         </h1>
         <p className="mt-1.5 text-sm text-[#4A6355]">
           Deep Learning semester project built from scratch without pretrained
@@ -51,19 +78,19 @@ export function AboutPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs">
           <h2 className="text-lg font-bold text-[#122B1E]">
-            Custom CNN Design & Methodology
+            Custom CNN Design &amp; Methodology
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#3E5749]">
-            `PlantDiseaseCNN` consists of five progressive convolutional blocks
-            (`32 → 64 → 128 → 256 → 384` channels) built strictly from PyTorch
-            `Conv2d`, `BatchNorm2d`, `ReLU`, `MaxPool2d`, `AdaptiveAvgPool2d`,
-            `Dropout`, and `Linear` layers. All parameters are randomly
-            initialized using Kaiming normal initialization.
+            PlantDiseaseCNN consists of five progressive convolutional blocks
+            (32 → 64 → 128 → 256 → 384 channels) built strictly from PyTorch
+            Conv2d, BatchNorm2d, ReLU, MaxPool2d, AdaptiveAvgPool2d, Dropout,
+            and Linear layers. All 2,167,046 parameters are randomly initialized
+            using Kaiming normal initialization.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-[#3E5749]">
-            Training ran on Kaggle GPU for 20 epochs using `AdamW` (`lr=1e-3`,
-            `weight_decay=1e-4`), `ReduceLROnPlateau`, mixed precision (`AMP`),
-            and early stopping, achieving <strong>99.61%</strong> validation
+            Training ran on Kaggle GPU for 20 epochs using AdamW (lr=1e-3,
+            weight_decay=1e-4), ReduceLROnPlateau, mixed precision (AMP), and
+            early stopping, achieving <strong>99.61%</strong> validation
             accuracy at Epoch 19.
           </p>
         </div>
@@ -89,9 +116,61 @@ export function AboutPage() {
         </div>
       </div>
 
+      {/* Downloadable Report & Slides */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-bold text-[#122B1E]">
+          Download Report &amp; Slides
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {downloads.map((dl) => {
+            const Icon = dl.icon;
+            return (
+              <div
+                key={dl.filename}
+                className="flex flex-col justify-between rounded-2xl border border-[#D7E4D1] bg-white p-5 shadow-xs"
+              >
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${dl.color}`}
+                    >
+                      <Icon className="h-4.5 w-4.5" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#122B1E]">
+                        {dl.title}
+                      </h3>
+                      <span
+                        className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${dl.badgeColor}`}
+                      >
+                        {dl.filename.split(".").pop()}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[#4A6355]">
+                    {dl.desc}
+                  </p>
+                </div>
+                <div className="mt-4">
+                  <a
+                    href={dl.url}
+                    download={dl.filename}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B6B43] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#145333]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download {dl.filename.split(".").pop()?.toUpperCase()}
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Project Resources / External Links */}
       <div className="space-y-4">
         <h2 className="text-lg font-bold text-[#122B1E]">Project Resources</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {resources.map((res) => {
             const Icon = res.icon;
             const configured = Boolean(res.url);
@@ -133,6 +212,8 @@ export function AboutPage() {
           })}
         </div>
       </div>
+
+      <FilesManager />
     </div>
   );
 }
