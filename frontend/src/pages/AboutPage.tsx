@@ -17,6 +17,8 @@ const GITHUB_URL =
 const KAGGLE_NOTEBOOK_URL =
   "https://www.kaggle.com/code/albermalikmalber/plant-disease-classification/notebook";
 
+const DEFAULT_YOUTUBE_URL = "https://www.youtube.com/watch?v=_bnuSgkI_Fg";
+
 export function AboutPage() {
   const resources = [
     {
@@ -40,7 +42,7 @@ export function AboutPage() {
     {
       title: "YouTube Demonstration",
       desc: "End-to-end walkthrough of training, API inference, and live web deployment.",
-      url: import.meta.env.VITE_YOUTUBE_URL || "",
+      url: import.meta.env.VITE_YOUTUBE_URL || DEFAULT_YOUTUBE_URL,
       icon: Youtube,
     },
     {
@@ -53,8 +55,17 @@ export function AboutPage() {
 
   const downloads = [
     {
+      title: "Technical Project Report (.pdf)",
+      desc: "Complete 21-section academic report in PDF format covering architecture, math, training, and evaluation.",
+      filename: "PlantCare_AI_Technical_Report.pdf",
+      url: `${GITHUB_URL}/raw/main/docs/PlantCare_AI_Technical_Report.pdf`,
+      icon: FileText,
+      color: "bg-rose-50 text-rose-700",
+      badgeColor: "bg-rose-100 text-rose-800",
+    },
+    {
       title: "Technical Project Report (.docx)",
-      desc: "Complete 21-section academic report covering architecture, math, training methodology, and evaluation results.",
+      desc: "Editable Word version of the complete 21-section academic report.",
       filename: "PlantCare_AI_Technical_Report.docx",
       url: `${GITHUB_URL}/raw/main/docs/PlantCare_AI_Technical_Report.docx`,
       icon: FileText,

@@ -1,9 +1,26 @@
 # PlantCare AI: Plant Disease Detection Using a Custom CNN From Scratch
 
-**Author:** Muhammad Alber  
+**Full Name:** Muhammad Alber  
 **Student ID:** su92-bscsm-f23-353  
 **Section:** BSCS-6A  
 **Repository:** https://github.com/M-codeR-UMER/Plant-Disease-Classification
+
+---
+
+## Live Deployment & Project Links
+
+| Resource | Link |
+| :--- | :--- |
+| **Live Frontend (Vercel)** | https://plant-disease-classification-q211-d4ouy8nuq.vercel.app/ |
+| **Live Backend API (Render)** | https://plantcare-ai-backend-1bw7.onrender.com/ |
+| **Backend API Docs (Swagger)** | https://plantcare-ai-backend-1bw7.onrender.com/docs |
+| **GitHub Repository** | https://github.com/M-codeR-UMER/Plant-Disease-Classification |
+| **Trained Weights (GitHub Releases)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/releases/tag/v1.0.0 |
+| **Kaggle Training Notebook** | https://www.kaggle.com/code/albermalikmalber/plant-disease-classification/notebook |
+| **Technical Report (PDF)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/raw/main/docs/PlantCare_AI_Technical_Report.pdf |
+| **Technical Report (DOCX)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/raw/main/docs/PlantCare_AI_Technical_Report.docx |
+| **Project Presentation (PPTX)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/raw/main/docs/plantcare-ai-presentation.pptx |
+| **YouTube Demonstration** | https://www.youtube.com/watch?v=_bnuSgkI_Fg |
 
 ---
 
@@ -18,6 +35,18 @@
 - **Macro F1 Score:** `99.61%` (`0.996107`)
 - **Weighted F1 Score:** `99.61%` (`0.996131`)
 - **Custom CNN Parameters:** `2,167,046` (all trainable, Kaiming-normal initialized)
+
+---
+
+## Evaluation Visualizations
+
+| Training & Validation Accuracy | Training & Validation Loss |
+| :---: | :---: |
+| ![Accuracy Curve](results/figures/accuracy_curve.png) | ![Loss Curve](results/figures/loss_curve.png) |
+
+| Confusion Matrix (38 Classes) | Overall Performance Summary |
+| :---: | :---: |
+| ![Confusion Matrix](results/figures/confusion_matrix.png) | ![Overall Performance Summary](results/figures/overall_performance_summary.png) |
 
 ---
 
@@ -40,7 +69,7 @@ Plant Disease Classification/
 ├── artifacts/                  # class_names.json, model_config.json, training_history.json (.pth ignored in git)
 ├── backend/                    # Modular FastAPI inference service (Render-ready)
 │   ├── app/
-│   │   ├── api/routes/         # health, model_info, prediction, results
+│   │   ├── api/routes/         # health, model_info, prediction, results, files
 │   │   ├── core/               # Environment-based configuration
 │   │   ├── model/              # Identical PlantDiseaseCNN definition
 │   │   ├── schemas/            # Pydantic request/response models
@@ -48,7 +77,7 @@ Plant Disease Classification/
 │   │   └── utils/              # Image validation & preprocessing
 │   ├── render.yaml
 │   └── requirements.txt
-├── docs/                       # Technical report (.md and Pandoc .docx)
+├── docs/                       # Technical report (.md, .docx, .pdf) and presentation (.pptx)
 ├── frontend/                   # PlantCare AI React + TypeScript + Tailwind UI (Vercel-ready)
 ├── kaggle_nb/                  # Kaggle GPU training notebook & kernel-metadata.json
 ├── results/                    # metrics.json, classification_report.json, predictions.json, figures/*.png
@@ -86,13 +115,15 @@ npm run dev
 
 ## Kaggle GPU Training & Model Weights
 
-Training is executed via `kaggle_nb/plant-disease-classification.ipynb` (`albermalikmalber/plant-disease-classification`) with CUDA GPU, AMP (`float16`), `AdamW` (`lr=1e-3`, `weight_decay=1e-4`), `ReduceLROnPlateau`, early stopping (`patience=5`), and resumable checkpointing (`training_checkpoint.pth`).
+Training is executed via `kaggle_nb/plant-disease-classification.ipynb` ([Kaggle Notebook](https://www.kaggle.com/code/albermalikmalber/plant-disease-classification/notebook)) with CUDA GPU, AMP (`float16`), `AdamW` (`lr=1e-3`, `weight_decay=1e-4`), `ReduceLROnPlateau`, early stopping (`patience=5`), and resumable checkpointing (`training_checkpoint.pth`).
 
 Large binary weights (`best_model.pth`, `8.30 MB`; `final_model.pth`, `8.30 MB`; `training_checkpoint.pth`, `24.9 MB`) are excluded from Git via `.gitignore` and distributed via GitHub Releases. Set `MODEL_DOWNLOAD_URL` on Render to download `best_model.pth` automatically on startup if missing locally.
 
 ---
 
 ## API Documentation
+
+Live Interactive Swagger Docs: https://plantcare-ai-backend-1bw7.onrender.com/docs
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
@@ -107,5 +138,5 @@ Large binary weights (`best_model.pth`, `8.30 MB`; `final_model.pth`, `8.30 MB`;
 
 ## Deployment (Render & Vercel)
 
-- **Backend (Render):** Use `backend/render.yaml` (`pip install --no-cache-dir -r backend/requirements.txt`, start command `uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT`, health check `/health`). Set `MODEL_DOWNLOAD_URL` and `CORS_ORIGINS`. An optional GitHub Actions schedule (`.github/workflows/keep-alive.yml`) pings `/health` externally every 14 minutes when `BACKEND_HEALTH_URL` is configured.
-- **Frontend (Vercel):** Set root directory to `frontend`, build command `npm run build`, output directory `dist`, and environment variable `VITE_API_BASE_URL` pointing to your Render backend URL.
+- **Backend (Render):** Deployed at https://plantcare-ai-backend-1bw7.onrender.com/ using `backend/render.yaml` (`pip install --no-cache-dir -r backend/requirements.txt`, start command `uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT`, health check `/health`). An optional GitHub Actions schedule (`.github/workflows/keep-alive.yml`) pings `/health` externally every 14 minutes when `BACKEND_HEALTH_URL` is configured.
+- **Frontend (Vercel):** Deployed at https://plant-disease-classification-q211-d4ouy8nuq.vercel.app/ with root directory `frontend`, build command `npm run build`, output directory `dist`, and `VITE_API_BASE_URL` pointing to the Render backend.
