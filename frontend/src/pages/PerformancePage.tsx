@@ -1,10 +1,14 @@
-import { AlertCircle, Loader2, Maximize2, X } from "lucide-react";
+import { AlertCircle, Clock, Loader2, Maximize2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MetricChart } from "../components/MetricChart";
+import { MODEL_VERSIONS } from "../data/modelVersions";
 import { api } from "../services/api";
 import type { FiguresResponse, ModelInfoResponse, ResultsResponse } from "../types/api";
 
 export function PerformancePage() {
+  const [selectedVersionId, setSelectedVersionId] = useState<string>(
+    MODEL_VERSIONS[0].id
+  );
   const [results, setResults] = useState<ResultsResponse | null>(null);
   const [figures, setFigures] = useState<FiguresResponse | null>(null);
   const [modelInfo, setModelInfo] = useState<ModelInfoResponse | null>(null);
@@ -13,6 +17,9 @@ export function PerformancePage() {
   const [lightboxUrl, setLightboxUrl] = useState<{ url: string; title: string } | null>(
     null
   );
+
+  const selectedVersion =
+    MODEL_VERSIONS.find((v) => v.id === selectedVersionId) ?? MODEL_VERSIONS[0];
 
   useEffect(() => {
     let active = true;
@@ -73,15 +80,87 @@ export function PerformancePage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#122B1E] sm:text-3xl">
-          Model Performance & Evaluation
-        </h1>
-        <p className="mt-1.5 text-sm text-[#4A6355]">
-          Actual validation metrics recorded on {metrics.num_validation_samples.toLocaleString()}{" "}
-          images (best checkpoint at Epoch {metrics.best_epoch}).
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#122B1E] sm:text-3xl">
+            Model Performance &amp; Evaluation
+          </h1>
+          <p className="mt-1.5 text-base text-[#4A6355]">
+            {selectedVersion.status === "released"
+              ? `Actual validation metrics for ${selectedVersion.id} recorded on ${metrics.num_validation_samples.toLocaleString()} images (best checkpoint at Epoch ${metrics.best_epoch}).`
+              : `Viewing planned configuration for ${selectedVersion.id}.`}
+          </p>
+        </div>
+
+        <div className="w-full sm:w-80">
+          <label
+            htmlFor="perf-version-select"
+            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#4A6355]"
+          >
+            Model Version
+          </label>
+          <select
+            id="perf-version-select"
+            value={selectedVersionId}
+            onChange={(e) => setSelectedVersionId(e.target.value)}
+            className="w-full rounded-xl border border-[#C4D7BE] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#122B1E] shadow-xs focus:border-[#1B6B43] focus:outline-none"
+          >
+            {MODEL_VERSIONS.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
+
+      {selectedVersion.status !== "released" ? (
+        <div className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950">
+          <div className="flex items-center gap-2.5">
+            <Clock className="h-5 w-5 text-amber-700" />
+            <h2 className="text-lg font-bold">
+              {selectedVersion.id} · Upcoming Model Release
+            </h2>
+          </div>
+          <p className="text-sm leading-relaxed text-amber-900">
+            {selectedVersion.notes}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-sm">
+              <span className="text-xs font-bold uppercase text-amber-700">
+                Planned Input Size
+              </span>
+              <p className="mt-1 font-mono font-bold text-[#122B1E]">
+                {selectedVersion.inputSize}
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-sm">
+              <span className="text-xs font-bold uppercase text-amber-700">
+                Planned Schedule
+              </span>
+              <p className="mt-1 font-mono font-bold text-[#122B1E]">
+                {selectedVersion.epochsTrained}
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-sm">
+              <span className="text-xs font-bold uppercase text-amber-700">
+                Weights Artifact
+              </span>
+              <p className="mt-1 font-mono font-bold text-[#122B1E]">
+                {selectedVersion.weightsFile}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedVersionId("v1.0.0")}
+            className="rounded-xl bg-[#1B6B43] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#145333]"
+          >
+            View Active v1.0.0 Metrics
+          </button>
+        </div>
+      ) : (
+        <>
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -208,6 +287,9 @@ export function PerformancePage() {
             ))}
           </div>
         </div>
+      )}
+
+        </>
       )}
 
       {lightboxUrl && (

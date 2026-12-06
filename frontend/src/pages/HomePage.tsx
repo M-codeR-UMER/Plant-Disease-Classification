@@ -7,7 +7,9 @@ import {
   ShieldCheck,
   UploadCloud,
 } from "lucide-react";
+import { AboutResourcesSection } from "../components/AboutResourcesSection";
 import type { PageId } from "../components/Navbar";
+import { TrainingPipelineDiagram } from "../components/TrainingPipelineDiagram";
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
@@ -165,10 +167,10 @@ export function HomePage({ onNavigate, accuracy }: HomePageProps) {
                     </span>
                     <Icon className="h-4 w-4 text-[#1B6B43]" />
                   </div>
-                  <h3 className="mt-2.5 text-sm font-bold text-[#122B1E]">
+                  <h3 className="mt-2.5 text-base font-bold text-[#122B1E]">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#4A6355]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#4A6355]">
                     {item.desc}
                   </p>
                 </div>
@@ -176,6 +178,23 @@ export function HomePage({ onNavigate, accuracy }: HomePageProps) {
             })}
           </div>
         </div>
+      </section>
+
+      {/* Custom Training Approach Diagram */}
+      <TrainingPipelineDiagram />
+
+      {/* About, Downloads, Dataset Links & Project Resources */}
+      <section className="space-y-6 border-t border-[#D7E4D1] pt-10">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-[#122B1E]">
+            About &amp; Project Resources
+          </h2>
+          <p className="mt-1 text-base text-[#4A6355]">
+            Complete methodology, downloadable academic deliverables, dataset
+            sources, and live links.
+          </p>
+        </div>
+        <AboutResourcesSection showHeading={false} />
       </section>
     </div>
   );

@@ -1,7 +1,13 @@
 import { Leaf, Menu, X } from "lucide-react";
 import { useState } from "react";
 
-export type PageId = "home" | "detect" | "performance" | "dataset" | "about";
+export type PageId =
+  | "home"
+  | "detect"
+  | "performance"
+  | "versions"
+  | "dataset"
+  | "about";
 
 interface NavbarProps {
   activePage: PageId;
@@ -14,6 +20,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string }> = [
   { id: "detect", label: "Detect Disease" },
   { id: "performance", label: "Model Performance" },
   { id: "dataset", label: "Dataset" },
+  { id: "versions", label: "Model Versions" },
   { id: "about", label: "About & Resources" },
 ];
 
@@ -46,7 +53,7 @@ export function Navbar({ activePage, onNavigate, backendHealthy }: NavbarProps) 
           </div>
         </button>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const active = activePage === item.id;
             return (
@@ -54,7 +61,7 @@ export function Navbar({ activePage, onNavigate, backendHealthy }: NavbarProps) 
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active
                     ? "bg-[#1B6B43] text-white"
                     : "text-[#314A3C] hover:bg-[#E7F0E3] hover:text-[#122B1E]"
@@ -90,7 +97,7 @@ export function Navbar({ activePage, onNavigate, backendHealthy }: NavbarProps) 
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="rounded-lg p-2 text-[#122B1E] hover:bg-[#E7F0E3] md:hidden"
+            className="rounded-lg p-2 text-[#122B1E] hover:bg-[#E7F0E3] lg:hidden"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -99,7 +106,7 @@ export function Navbar({ activePage, onNavigate, backendHealthy }: NavbarProps) 
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-[#D7E4D1] bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-[#D7E4D1] bg-white px-4 py-3 lg:hidden">
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const active = activePage === item.id;
