@@ -99,6 +99,16 @@ export function HomePage({ onNavigate, accuracy }: HomePageProps) {
                 {stat.value}
               </p>
               <p className="mt-1 text-xs text-[#4A6355]">{stat.sub}</p>
+              {stat.label === "Training & Validation Images" && (
+                <a
+                  href="https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-block text-[11px] font-semibold text-[#1B6B43] hover:underline"
+                >
+                  View Kaggle Dataset →
+                </a>
+              )}
             </div>
           );
         })}

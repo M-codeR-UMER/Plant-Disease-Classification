@@ -15,7 +15,9 @@
 | **Live Backend API (Render)** | https://plantcare-ai-backend-1bw7.onrender.com/ |
 | **Backend API Docs (Swagger)** | https://plantcare-ai-backend-1bw7.onrender.com/docs |
 | **GitHub Repository** | https://github.com/M-codeR-UMER/Plant-Disease-Classification |
-| **Trained Weights (GitHub Releases)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/releases/tag/v1.0.0 |
+| **GitHub Releases (Trained Weights)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/releases/tag/v1.0.0 |
+| **Kaggle Dataset (New Plant Diseases)** | https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset |
+| **Original PlantVillage Dataset** | https://github.com/spMohanty/PlantVillage-Dataset |
 | **Kaggle Training Notebook** | https://www.kaggle.com/code/albermalikmalber/plant-disease-classification/notebook |
 | **Technical Report (PDF)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/raw/main/docs/PlantCare_AI_Technical_Report.pdf |
 | **Technical Report (DOCX)** | https://github.com/M-codeR-UMER/Plant-Disease-Classification/raw/main/docs/PlantCare_AI_Technical_Report.docx |

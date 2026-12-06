@@ -1,6 +1,11 @@
-import { AlertTriangle, Search } from "lucide-react";
+import { AlertTriangle, Database, ExternalLink, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../services/api";
+
+const KAGGLE_DATASET_URL =
+  "https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset";
+const PLANTVILLAGE_URL =
+  "https://github.com/spMohanty/PlantVillage-Dataset";
 
 export function DatasetPage() {
   const [classes, setClasses] = useState<string[]>([]);
@@ -31,6 +36,27 @@ export function DatasetPage() {
           New Plant Diseases Dataset (Augmented PlantVillage) — 38 balanced
           categories across 14 crop species.
         </p>
+        <div className="mt-3 flex flex-wrap gap-2.5">
+          <a
+            href={KAGGLE_DATASET_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B6B43] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#145333]"
+          >
+            <Database className="h-3.5 w-3.5" />
+            Kaggle Dataset (New Plant Diseases)
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+          <a
+            href={PLANTVILLAGE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7E4D1] bg-white px-3.5 py-2 text-xs font-semibold text-[#1B6B43] shadow-xs transition-colors hover:bg-[#E7F0E3]"
+          >
+            Original PlantVillage Source
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Database,
   Download,
   ExternalLink,
   FileText,
@@ -17,6 +18,12 @@ const GITHUB_URL =
 const KAGGLE_NOTEBOOK_URL =
   "https://www.kaggle.com/code/albermalikmalber/plant-disease-classification/notebook";
 
+const KAGGLE_DATASET_URL =
+  "https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset";
+
+const PLANTVILLAGE_URL =
+  "https://github.com/spMohanty/PlantVillage-Dataset";
+
 const DEFAULT_YOUTUBE_URL = "https://www.youtube.com/watch?v=_bnuSgkI_Fg";
 
 export function AboutPage() {
@@ -32,6 +39,18 @@ export function AboutPage() {
       desc: "Reproducible GPU training notebook with AMP, AdamW, ReduceLROnPlateau, and evaluation plots.",
       url: KAGGLE_NOTEBOOK_URL,
       icon: BookOpen,
+    },
+    {
+      title: "Kaggle Dataset (New Plant Diseases)",
+      desc: "87,867 RGB leaf images across 38 crop disease and healthy classes (train/valid/test).",
+      url: KAGGLE_DATASET_URL,
+      icon: Database,
+    },
+    {
+      title: "Original PlantVillage Dataset",
+      desc: "Upstream open-access plant health leaf repository by Hughes & Salathé.",
+      url: PLANTVILLAGE_URL,
+      icon: Database,
     },
     {
       title: "Trained Model Weights (Releases)",
