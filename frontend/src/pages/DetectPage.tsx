@@ -12,12 +12,40 @@ import { useRef, useState } from "react";
 import { api } from "../services/api";
 import type { PredictionResponse } from "../types/api";
 
+const DEMO_SAMPLES = [
+  {
+    filename: "AppleCedarRust4.JPG",
+    label: "Apple · Cedar Rust",
+  },
+  {
+    filename: "AppleScab2.JPG",
+    label: "Apple · Apple Scab",
+  },
+  {
+    filename: "CornCommonRust1.JPG",
+    label: "Corn · Common Rust",
+  },
+  {
+    filename: "PotatoEarlyBlight1.JPG",
+    label: "Potato · Early Blight",
+  },
+  {
+    filename: "PotatoHealthy1.JPG",
+    label: "Potato · Healthy",
+  },
+  {
+    filename: "TomatoYellowCurlVirus2.JPG",
+    label: "Tomato · Yellow Curl",
+  },
+] as const;
+
 export function DetectPage() {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [activeSample, setActiveSample] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PredictionResponse | null>(null);
 
@@ -68,6 +96,36 @@ export function DetectPage() {
     }
   };
 
+  const handleRunDemoSample = async (filename: string) => {
+    setLoading(true);
+    setActiveSample(filename);
+    setError(null);
+    setResult(null);
+    try {
+      const resp = await fetch(`/samples/${filename}`);
+      if (!resp.ok) {
+        throw new Error(`Could not load demo image ${filename}.`);
+      }
+      const blob = await resp.blob();
+      const file = new File([blob], filename, { type: "image/jpeg" });
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setSelectedFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+
+      const prediction = await api.predictDisease(file);
+      setResult(prediction);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Demo prediction failed. Please verify the backend is running."
+      );
+    } finally {
+      setLoading(false);
+      setActiveSample(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -78,6 +136,61 @@ export function DetectPage() {
           Upload a plant leaf photograph to run live inference through the
           custom PyTorch CNN backend.
         </p>
+      </div>
+
+      {/* One-Click Verified Dataset Demo */}
+      <div className="rounded-2xl border border-[#D7E4D1] bg-white p-5 shadow-xs">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-[#122B1E]">
+              Instant Dataset Demo (100% Verified Test Samples)
+            </h2>
+            <p className="text-xs text-[#4A6355]">
+              Click any sample leaf from the dataset to load it and run live
+              FastAPI CNN inference automatically.
+            </p>
+          </div>
+          <span className="rounded-full bg-[#E7F0E3] px-2.5 py-1 text-[11px] font-semibold text-[#1B6B43]">
+            6 Curated Samples
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {DEMO_SAMPLES.map((sample) => {
+            const isRunning = loading && activeSample === sample.filename;
+            const isSelected = selectedFile?.name === sample.filename;
+            return (
+              <button
+                key={sample.filename}
+                type="button"
+                disabled={loading}
+                onClick={() => void handleRunDemoSample(sample.filename)}
+                className={`group flex flex-col overflow-hidden rounded-xl border text-left transition ${
+                  isSelected
+                    ? "border-[#1B6B43] bg-[#EDF3EA] ring-2 ring-[#1B6B43]/25"
+                    : "border-[#D7E4D1] bg-[#F7F9F5] hover:border-[#1B6B43] hover:bg-[#EDF3EA]"
+                } disabled:cursor-not-allowed disabled:opacity-60`}
+              >
+                <div className="relative aspect-square w-full overflow-hidden bg-white">
+                  <img
+                    src={`/samples/${sample.filename}`}
+                    alt={sample.label}
+                    className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                  {isRunning && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/35">
+                      <Loader2 className="h-5 w-5 animate-spin text-white" />
+                    </div>
+                  )}
+                </div>
+                <div className="p-2">
+                  <span className="block truncate text-[11px] font-semibold text-[#122B1E]">
+                    {sample.label}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
