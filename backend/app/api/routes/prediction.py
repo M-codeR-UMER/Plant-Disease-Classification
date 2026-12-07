@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
 
 from app.schemas.prediction import PredictionResponse
 
@@ -15,10 +15,14 @@ router = APIRouter(prefix="/api", tags=["Prediction"])
 async def predict_disease(
     request: Request,
     file: UploadFile = File(...),
+    include_masked: bool = Query(
+        default=False,
+        description="When true, includes the cropped & HSV-masked leaf preview as base64.",
+    ),
 ) -> PredictionResponse:
     settings = request.app.state.settings
     model_service = request.app.state.model_service
-    prediction_service = request.app.state.prediction_service
+    inference_service = request.app.state.inference_service
 
     if not model_service.is_loaded:
         raise HTTPException(
@@ -43,7 +47,11 @@ async def predict_disease(
         )
 
     try:
-        return prediction_service.predict(raw_bytes, filename=filename)
+        return inference_service.predict(
+            raw_bytes,
+            filename=filename,
+            include_masked=include_masked,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:

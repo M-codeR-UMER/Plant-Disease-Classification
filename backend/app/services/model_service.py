@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 class ModelService:
-    """Manages PlantDiseaseCNN lifecycle, weights download, and metadata."""
+    """Manages PlantDiseaseCNN and optional YOLO11 leaf detector lifecycles."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -27,19 +27,21 @@ class ModelService:
         self.model_config: Dict[str, Any] = {}
         self.is_loaded: bool = False
 
-    def _download_weights_if_needed(self, weights_path: Path) -> None:
-        if weights_path.exists() and weights_path.stat().st_size > 0:
-            return
+        self.leaf_detector: Any = None
+        self.leaf_detector_loaded: bool = False
 
-        url = self.settings.model_download_url.strip()
+    def _download_file_if_needed(self, target_path: Path, download_url: str, label: str) -> bool:
+        """Download a model weight file if missing locally and URL is provided."""
+        if target_path.exists() and target_path.stat().st_size > 0:
+            return True
+
+        url = download_url.strip()
         if not url:
-            raise FileNotFoundError(
-                f"Model weights not found at {weights_path} and MODEL_DOWNLOAD_URL is not set."
-            )
+            return False
 
-        weights_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = weights_path.with_suffix(".pth.tmp")
-        logger.info("Downloading model weights from %s", url)
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = target_path.with_suffix(target_path.suffix + ".tmp")
+        logger.info("Downloading %s weights from %s", label, url)
         response = requests.get(
             url, stream=True, timeout=self.settings.model_download_timeout
         )
@@ -50,12 +52,49 @@ class ModelService:
                     f.write(chunk)
         if tmp_path.stat().st_size == 0:
             tmp_path.unlink(missing_ok=True)
-            raise RuntimeError("Downloaded model weights file is empty.")
-        tmp_path.replace(weights_path)
-        logger.info("Downloaded weights (%d bytes) to %s", weights_path.stat().st_size, weights_path)
+            raise RuntimeError(f"Downloaded {label} weights file is empty.")
+        tmp_path.replace(target_path)
+        logger.info(
+            "Downloaded %s weights (%d bytes) to %s",
+            label,
+            target_path.stat().st_size,
+            target_path,
+        )
+        return True
+
+    def _load_leaf_detector(self) -> None:
+        """Load YOLO11 leaf detector when enabled and weights are available."""
+        if not self.settings.leaf_gate_enabled:
+            logger.info("YOLO11 leaf gate disabled via LEAF_GATE_ENABLED.")
+            return
+
+        yolo_path = self.settings.yolo_leaf_model_path
+        has_weights = self._download_file_if_needed(
+            yolo_path,
+            self.settings.yolo_leaf_download_url,
+            label="YOLO11 leaf detector",
+        )
+        if not has_weights:
+            logger.warning(
+                "YOLO11 leaf weights not found at %s and YOLO_LEAF_DOWNLOAD_URL is unset; "
+                "leaf detection gate will be skipped until weights are provided.",
+                yolo_path,
+            )
+            return
+
+        try:
+            from ultralytics import YOLO
+
+            self.leaf_detector = YOLO(str(yolo_path))
+            self.leaf_detector_loaded = True
+            logger.info("YOLO11 leaf detector loaded from %s", yolo_path)
+        except Exception as exc:
+            logger.exception("Failed to load YOLO11 leaf detector: %s", exc)
+            self.leaf_detector = None
+            self.leaf_detector_loaded = False
 
     def load(self) -> None:
-        """Load class names, config, and custom CNN weights once on startup."""
+        """Load class names, config, custom CNN weights, and optional YOLO11 gate."""
         class_names_path = self.settings.artifacts_dir / "class_names.json"
         config_path = self.settings.artifacts_dir / "model_config.json"
 
@@ -67,7 +106,14 @@ class ModelService:
             self.model_config = json.load(f)
 
         weights_path = self.settings.model_weights_path
-        self._download_weights_if_needed(weights_path)
+        if not self._download_file_if_needed(
+            weights_path,
+            self.settings.model_download_url,
+            label="PlantDiseaseCNN",
+        ):
+            raise FileNotFoundError(
+                f"Model weights not found at {weights_path} and MODEL_DOWNLOAD_URL is not set."
+            )
 
         checkpoint = torch.load(weights_path, map_location=self.device, weights_only=False)
         state_dict = (
@@ -102,3 +148,5 @@ class ModelService:
         self.model = model
         self.is_loaded = True
         logger.info("PlantDiseaseCNN loaded on %s (%d classes)", self.device, num_classes)
+
+        self._load_leaf_detector()

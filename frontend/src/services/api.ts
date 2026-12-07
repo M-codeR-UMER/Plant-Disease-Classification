@@ -54,10 +54,11 @@ export const api = {
   getModelInfo: () => requestJson<ModelInfoResponse>("/api/model-info"),
   getResults: () => requestJson<ResultsResponse>("/api/results"),
   getFigures: () => requestJson<FiguresResponse>("/api/results/figures"),
-  predictDisease: (file: File) => {
+  predictDisease: (file: File, includeMasked = false) => {
     const formData = new FormData();
     formData.append("file", file);
-    return requestJson<PredictionResponse>("/api/predict", {
+    const query = includeMasked ? "?include_masked=true" : "";
+    return requestJson<PredictionResponse>(`/api/predict${query}`, {
       method: "POST",
       body: formData,
     });

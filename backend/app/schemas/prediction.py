@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel
 
@@ -16,19 +16,28 @@ class TopPrediction(BaseModel):
 
 
 class PredictionResponse(BaseModel):
-    predicted_class: str
-    plant: str
-    disease: str
-    is_healthy: bool
-    confidence: float
-    top_3: List[TopPrediction]
-    inference_time_ms: float
+    status: Literal["accepted", "rejected"] = "accepted"
+    message: Optional[str] = None
+    leaf_detected: bool = True
+    leaf_confidence: Optional[float] = None
+    bounding_box: Optional[List[float]] = None
+    hsv_mask_applied: bool = False
+    masked_leaf_base64: Optional[str] = None
+
+    predicted_class: Optional[str] = None
+    plant: Optional[str] = None
+    disease: Optional[str] = None
+    is_healthy: Optional[bool] = None
+    confidence: Optional[float] = None
+    top_3: List[TopPrediction] = []
+    inference_time_ms: float = 0.0
     filename: Optional[str] = None
 
 
 class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
+    leaf_detector_loaded: bool = False
     device: str
     cuda_available: bool
     num_classes: int

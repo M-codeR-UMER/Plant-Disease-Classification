@@ -7,11 +7,19 @@ export interface TopPrediction {
 }
 
 export interface PredictionResponse {
-  predicted_class: string;
-  plant: string;
-  disease: string;
-  is_healthy: boolean;
-  confidence: number;
+  status?: "accepted" | "rejected";
+  message?: string | null;
+  leaf_detected?: boolean;
+  leaf_confidence?: number | null;
+  bounding_box?: number[] | null;
+  hsv_mask_applied?: boolean;
+  masked_leaf_base64?: string | null;
+
+  predicted_class?: string | null;
+  plant?: string | null;
+  disease?: string | null;
+  is_healthy?: boolean | null;
+  confidence?: number | null;
   top_3: TopPrediction[];
   inference_time_ms: number;
   filename?: string;

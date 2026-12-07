@@ -16,6 +16,7 @@ async def health_check(request: Request) -> HealthResponse:
     return HealthResponse(
         status="ok" if model_service.is_loaded else "degraded",
         model_loaded=model_service.is_loaded,
+        leaf_detector_loaded=model_service.leaf_detector_loaded,
         device=str(model_service.device),
         cuda_available=torch.cuda.is_available(),
         num_classes=len(model_service.class_names),

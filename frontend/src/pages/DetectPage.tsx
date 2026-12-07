@@ -46,6 +46,7 @@ export function DetectPage() {
   const [dragActive, setDragActive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeSample, setActiveSample] = useState<string | null>(null);
+  const [includeMasked, setIncludeMasked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PredictionResponse | null>(null);
 
@@ -83,7 +84,7 @@ export function DetectPage() {
     setLoading(true);
     setError(null);
     try {
-      const prediction = await api.predictDisease(selectedFile);
+      const prediction = await api.predictDisease(selectedFile, includeMasked);
       setResult(prediction);
     } catch (err) {
       setError(
@@ -112,7 +113,7 @@ export function DetectPage() {
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file));
 
-      const prediction = await api.predictDisease(file);
+      const prediction = await api.predictDisease(file, includeMasked);
       setResult(prediction);
     } catch (err) {
       setError(
@@ -305,6 +306,23 @@ export function DetectPage() {
             )}
           </div>
 
+          <label className="mt-4 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#E5EDE1] bg-[#F7F9F5] px-4 py-3 text-sm text-[#122B1E]">
+            <div>
+              <span className="block font-semibold">
+                Show Leaf Crop &amp; Background Mask Preview
+              </span>
+              <span className="block text-xs text-[#4A6355]">
+                Displays the OpenCV background-removed leaf sent to PlantDiseaseCNN
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={includeMasked}
+              onChange={(e) => setIncludeMasked(e.target.checked)}
+              className="h-4 w-4 accent-[#1B6B43]"
+            />
+          </label>
+
           {loading && (
             <p className="mt-3 text-xs text-[#4A6355]">
               Note: If the Render free-tier backend was asleep, the first
@@ -366,8 +384,37 @@ export function DetectPage() {
             </div>
           )}
 
-          {result && (
+          {result && result.status === "rejected" && (
+            <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+              <div>
+                <p className="text-base font-bold">Leaf Gate Rejected Image</p>
+                <p className="mt-1 text-sm leading-relaxed text-amber-900">
+                  {result.message ||
+                    "No leaf detected. Please upload a clear leaf image."}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {result && result.status !== "rejected" && (
             <div className="space-y-5">
+              {result.masked_leaf_base64 && (
+                <div className="rounded-2xl border border-[#D7E4D1] bg-[#F7F9F5] p-4">
+                  <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#4A6355]">
+                    <span>Processed Leaf Input (Cropped &amp; Masked)</span>
+                    <span>
+                      {result.hsv_mask_applied ? "HSV Mask Applied" : "BBox Crop"}
+                    </span>
+                  </div>
+                  <img
+                    src={result.masked_leaf_base64}
+                    alt="Masked leaf input"
+                    className="mx-auto max-h-44 rounded-xl border border-[#D7E4D1] bg-black object-contain"
+                  />
+                </div>
+              )}
+
               <div
                 className={`rounded-2xl border p-5 ${
                   result.is_healthy
@@ -401,7 +448,7 @@ export function DetectPage() {
                 <p className="mt-2 font-mono text-xs text-[#4A6355]">
                   Class ID: {result.predicted_class} · Confidence:{" "}
                   <strong className="text-[#122B1E]">
-                    {(result.confidence * 100).toFixed(2)}%
+                    {((result.confidence ?? 0) * 100).toFixed(2)}%
                   </strong>
                 </p>
               </div>

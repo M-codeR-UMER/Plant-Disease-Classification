@@ -11,8 +11,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import files, health, model_info, prediction, results
 from app.core.config import get_settings
+from app.services.inference_service import InferenceService
 from app.services.model_service import ModelService
-from app.services.prediction_service import PredictionService
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
         logger.exception("Failed to load model on startup: %s", exc)
     app.state.settings = settings
     app.state.model_service = model_service
-    app.state.prediction_service = PredictionService(model_service)
+    app.state.inference_service = InferenceService(model_service)
     yield
 
 

@@ -13,7 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "http://127.0.0.1:8765"
 
 
-def wait_for_server(timeout_s: float = 30.0) -> None:
+def wait_for_server(timeout_s: float = 90.0) -> None:
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         try:
@@ -69,12 +69,14 @@ def main() -> None:
 
         with test_img.open("rb") as f:
             r_pred = requests.post(
-                f"{BASE_URL}/api/predict",
+                f"{BASE_URL}/api/predict?include_masked=true",
                 files={"file": ("AppleCedarRust1.JPG", f, "image/jpeg")},
                 timeout=10,
             )
         assert r_pred.status_code == 200, r_pred.text
         pred = r_pred.json()
+        assert pred["status"] == "accepted", pred
+        assert pred["masked_leaf_base64"].startswith("data:image/jpeg;base64,"), pred
         assert len(pred["top_3"]) == 3
         print(
             f"Prediction for {test_img.name}: {pred['predicted_class']} "
