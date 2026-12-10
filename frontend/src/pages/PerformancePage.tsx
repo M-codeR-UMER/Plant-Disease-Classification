@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2, Maximize2, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, Loader2, Maximize2, ShieldAlert, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MetricChart } from "../components/MetricChart";
 import { MODEL_VERSIONS } from "../data/modelVersions";
@@ -28,9 +28,9 @@ export function PerformancePage() {
       setError(null);
       try {
         const [resData, figData, infoData] = await Promise.all([
-          api.getResults(),
-          api.getFigures(),
-          api.getModelInfo(),
+          api.getResults(selectedVersionId),
+          api.getFigures(selectedVersionId),
+          api.getModelInfo().catch(() => null),
         ]);
         if (!active) return;
         setResults(resData);
@@ -38,10 +38,12 @@ export function PerformancePage() {
         setModelInfo(infoData);
       } catch (err) {
         if (!active) return;
+        setResults(null);
+        setFigures(null);
         setError(
           err instanceof Error
             ? err.message
-            : "Could not load evaluation results from backend."
+            : "Could not load live evaluation figures from backend."
         );
       } finally {
         if (active) setLoading(false);
@@ -51,24 +53,18 @@ export function PerformancePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [selectedVersionId]);
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-[#D7E4D1] bg-white p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-[#1B6B43]" />
-        <p className="mt-3 text-sm font-medium text-[#4A6355]">
-          Loading validation metrics and evaluation figures...
-        </p>
-      </div>
-    );
-  }
-
-  const backendVersion = results?.metrics?.version
-    ? `v${String(results.metrics.version).replace(/^v/, "")}`
-    : "v1.0.0";
-  const showingLiveBackendData = results !== null && selectedVersion.id === backendVersion;
   const openSet = selectedVersion.openSetMetrics;
+  const history =
+    results?.training_history && results.training_history.train_acc?.length > 0
+      ? results.training_history
+      : selectedVersion.trainingHistory;
+
+  const valSamples = results?.metrics?.num_validation_samples ?? 17572;
+  const bestEpochLabel = results?.metrics?.best_epoch
+    ? `Epoch ${results.metrics.best_epoch}`
+    : selectedVersion.bestEpoch;
 
   return (
     <div className="space-y-8">
@@ -78,9 +74,8 @@ export function PerformancePage() {
             Model Performance &amp; Evaluation
           </h1>
           <p className="mt-1.5 text-base text-[#4A6355]">
-            {showingLiveBackendData && results
-              ? `Live backend evaluation for ${selectedVersion.id} across ${results.metrics.num_validation_samples.toLocaleString()} validation images (best checkpoint: Epoch ${results.metrics.best_epoch}).`
-              : `Recorded Kaggle GPU evaluation metrics for ${selectedVersion.id} (${selectedVersion.bestEpoch}).`}
+            Validation metrics for {selectedVersion.id} across{" "}
+            {valSamples.toLocaleString()} images (best checkpoint: {bestEpochLabel}).
           </p>
         </div>
 
@@ -110,48 +105,45 @@ export function PerformancePage() {
         <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
           <div>
-            <p className="font-semibold">Live Backend Offline — Showing Verified Exported Metrics</p>
+            <p className="font-semibold">
+              Live Backend Figures Unavailable — Showing Verified Exported Metrics &amp; Curves
+            </p>
             <p className="mt-0.5 text-xs">{error}</p>
           </div>
         </div>
       )}
 
-      {/* Closed-Set Classification Summary Cards */}
+      {/* 1. Closed-Set Classification Summary Cards (Identical structure for v1.0.0 and v2.0.0) */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
             label: "Validation Accuracy",
-            val:
-              showingLiveBackendData && results
-                ? `${(results.metrics.accuracy * 100).toFixed(2)}%`
-                : selectedVersion.valAccuracy,
-            sub:
-              selectedVersion.holdoutAccuracy
-                ? `Holdout ID Eval: ${selectedVersion.holdoutAccuracy}`
-                : `Best at ${selectedVersion.bestEpoch}`,
+            val: results
+              ? `${(results.metrics.accuracy * 100).toFixed(2)}%`
+              : selectedVersion.valAccuracy,
+            sub: selectedVersion.holdoutAccuracy
+              ? `Holdout ID Eval: ${selectedVersion.holdoutAccuracy}`
+              : `Uncropped 38-Class Valid (${bestEpochLabel})`,
           },
           {
             label: "Macro Precision",
-            val:
-              showingLiveBackendData && results
-                ? `${(results.metrics.macro_precision * 100).toFixed(2)}%`
-                : selectedVersion.macroPrecision,
+            val: results
+              ? `${(results.metrics.macro_precision * 100).toFixed(2)}%`
+              : selectedVersion.macroPrecision,
             sub: `Weighted: ${selectedVersion.weightedPrecision}`,
           },
           {
             label: "Macro Recall",
-            val:
-              showingLiveBackendData && results
-                ? `${(results.metrics.macro_recall * 100).toFixed(2)}%`
-                : selectedVersion.macroRecall,
+            val: results
+              ? `${(results.metrics.macro_recall * 100).toFixed(2)}%`
+              : selectedVersion.macroRecall,
             sub: `Weighted: ${selectedVersion.weightedRecall}`,
           },
           {
             label: "Macro F1 Score",
-            val:
-              showingLiveBackendData && results
-                ? `${(results.metrics.macro_f1 * 100).toFixed(2)}%`
-                : selectedVersion.macroF1,
+            val: results
+              ? `${(results.metrics.macro_f1 * 100).toFixed(2)}%`
+              : selectedVersion.macroF1,
             sub: `Weighted F1: ${selectedVersion.weightedF1}`,
           },
         ].map((card) => (
@@ -170,8 +162,8 @@ export function PerformancePage() {
         ))}
       </div>
 
-      {/* Open-Set OOD Evaluation Section (v2.0.0) */}
-      {openSet && (
+      {/* 2. Open-Set & Stage-0 Safety Calibration Panel (Consistent across both versions) */}
+      {openSet ? (
         <div className="space-y-4 rounded-2xl border border-[#C4D7BE] bg-white p-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
@@ -211,28 +203,61 @@ export function PerformancePage() {
             ))}
           </div>
         </div>
-      )}
-
-      {/* Interactive Training Curves (when live backend matches selected version) */}
-      {showingLiveBackendData && results && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <MetricChart
-            title={`Training vs Validation Accuracy (${selectedVersion.id})`}
-            trainValues={results.training_history.train_acc}
-            valValues={results.training_history.val_acc}
-            yLabel="Accuracy"
-            formatAsPercent
-          />
-          <MetricChart
-            title={`Training vs Validation Loss (${selectedVersion.id})`}
-            trainValues={results.training_history.train_loss}
-            valValues={results.training_history.val_loss}
-            yLabel="Loss"
-          />
+      ) : (
+        <div className="space-y-4 rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <ShieldAlert className="h-5 w-5 text-amber-700" />
+              <h2 className="text-lg font-bold text-[#122B1E]">
+                Open-Set Unknown Leaf Calibration ({selectedVersion.id})
+              </h2>
+            </div>
+            <span className="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-bold text-slate-700">
+              Closed-Set Softmax Baseline
+            </span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Inference Mode", val: "Closed-Set", sub: "Standard 38-way Softmax" },
+              { label: "Stage-0 Leaf Crop", val: "Uncropped", sub: "Trained & evaluated on full frames" },
+              { label: "Unknown Leaf Rejection", val: "Not Calibrated", sub: "Upgraded in v2.0.0 (96.80%)" },
+              { label: "Temperature Scaling", val: "T = 1.0000", sub: "No post-hoc OOD calibration" },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-[#E5EDE1] bg-[#F7F9F5] p-4"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#4A6355]">
+                  {item.label}
+                </span>
+                <p className="mt-1.5 font-mono text-xl font-bold text-[#122B1E]">
+                  {item.val}
+                </p>
+                <p className="mt-1 text-xs text-[#4A6355]">{item.sub}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Architecture Summary */}
+      {/* 3. Interactive Training Curves (Rendered consistently for both v1.0.0 and v2.0.0) */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <MetricChart
+          title={`Training vs Validation Accuracy (${selectedVersion.id})`}
+          trainValues={history.train_acc}
+          valValues={history.val_acc}
+          yLabel="Accuracy"
+          formatAsPercent
+        />
+        <MetricChart
+          title={`Training vs Validation Loss (${selectedVersion.id})`}
+          trainValues={history.train_loss}
+          valValues={history.val_loss}
+          yLabel="Loss"
+        />
+      </div>
+
+      {/* 4. Architecture Summary (Identical 6-column structure for both versions) */}
       <div className="rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs">
         <h2 className="text-lg font-bold text-[#122B1E]">
           Architecture Summary ({selectedVersion.id})
@@ -271,16 +296,26 @@ export function PerformancePage() {
         </div>
       </div>
 
-      {/* Evaluation PNG Gallery */}
-      {showingLiveBackendData && figures && figures.figures.length > 0 && (
-        <div className="space-y-4">
+      {/* 5. Version-Specific Evaluation PNG Gallery (Works for BOTH v2.0.0 and v1.0.0) */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-[#122B1E]">
-            Generated Evaluation Figures ({figures.count})
+            Generated Evaluation Figures ({selectedVersion.id}
+            {figures ? ` · ${figures.count}` : ""})
           </h2>
+          {loading && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4A6355]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1B6B43]" />
+              Loading {selectedVersion.id} figures...
+            </span>
+          )}
+        </div>
+
+        {figures && figures.figures.length > 0 ? (
           <div className="grid gap-5 md:grid-cols-2">
             {figures.figures.map((fig) => (
               <div
-                key={fig.filename}
+                key={`${selectedVersion.id}-${fig.filename}`}
                 className="group overflow-hidden rounded-2xl border border-[#D7E4D1] bg-white shadow-xs"
               >
                 <div className="flex items-center justify-between border-b border-[#E5EDE1] px-4 py-3">
@@ -290,7 +325,7 @@ export function PerformancePage() {
                   <button
                     type="button"
                     onClick={() =>
-                      setLightboxUrl({ url: fig.url, title: fig.title })
+                      setLightboxUrl({ url: fig.url, title: `${selectedVersion.id} · ${fig.title}` })
                     }
                     className="rounded-lg p-1.5 text-[#4A6355] hover:bg-[#EDF3EA] hover:text-[#122B1E]"
                     aria-label={`Expand ${fig.title}`}
@@ -301,7 +336,7 @@ export function PerformancePage() {
                 <div className="bg-white p-3">
                   <img
                     src={fig.url}
-                    alt={fig.title}
+                    alt={`${selectedVersion.id} ${fig.title}`}
                     loading="lazy"
                     className="w-full rounded-lg object-contain"
                   />
@@ -309,8 +344,14 @@ export function PerformancePage() {
               </div>
             ))}
           </div>
-        </div>
-      )}
+        ) : (
+          !loading && (
+            <div className="rounded-2xl border border-[#E5EDE1] bg-white p-6 text-sm text-[#4A6355]">
+              Connect the FastAPI backend to load the {selectedVersion.id} evaluation PNG gallery.
+            </div>
+          )
+        )}
+      </div>
 
       {lightboxUrl && (
         <div

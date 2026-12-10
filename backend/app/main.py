@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import files, health, model_info, prediction, results
-from app.core.config import get_settings
+from app.core.config import REPO_ROOT, get_settings
 from app.services.inference_service import InferenceService
 from app.services.model_service import ModelService
 
@@ -52,6 +52,26 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    v1_figures_dir = REPO_ROOT / "results" / "figures"
+    if v1_figures_dir.exists():
+        app.mount(
+            "/static/figures/v1.0.0",
+            StaticFiles(directory=str(v1_figures_dir)),
+            name="figures_v1",
+        )
+
+    v2_figures_dir = (
+        REPO_ROOT / "results" / "v2.0.0" / "figures"
+        if (REPO_ROOT / "results" / "v2.0.0" / "figures").exists()
+        else REPO_ROOT / "kaggle_output_v2" / "results" / "figures"
+    )
+    if v2_figures_dir.exists():
+        app.mount(
+            "/static/figures/v2.0.0",
+            StaticFiles(directory=str(v2_figures_dir)),
+            name="figures_v2",
+        )
 
     figures_dir = settings.results_dir / "figures"
     if figures_dir.exists():

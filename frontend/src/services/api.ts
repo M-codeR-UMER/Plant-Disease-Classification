@@ -52,8 +52,14 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   getHealth: () => requestJson<HealthResponse>("/health"),
   getModelInfo: () => requestJson<ModelInfoResponse>("/api/model-info"),
-  getResults: () => requestJson<ResultsResponse>("/api/results"),
-  getFigures: () => requestJson<FiguresResponse>("/api/results/figures"),
+  getResults: (version?: string) => {
+    const q = version ? `?version=${encodeURIComponent(version)}` : "";
+    return requestJson<ResultsResponse>(`/api/results${q}`);
+  },
+  getFigures: (version?: string) => {
+    const q = version ? `?version=${encodeURIComponent(version)}` : "";
+    return requestJson<FiguresResponse>(`/api/results/figures${q}`);
+  },
   predictDisease: (file: File, includeMasked = false, version?: string) => {
     const formData = new FormData();
     formData.append("file", file);

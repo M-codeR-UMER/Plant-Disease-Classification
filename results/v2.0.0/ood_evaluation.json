@@ -1,0 +1,30 @@
+{
+  "evaluation_protocol": "disjoint_stratified_50_50_holdout",
+  "is_synthetic_ood_fallback": false,
+  "calibration_quality": "production_external_ood",
+  "production_ready_ood": true,
+  "leaf_detector_used": true,
+  "val_leaf_crop_rate": 0.997496,
+  "ood_leaf_crop_rate": 0.773667,
+  "ood_corrupt_files_dropped": 0,
+  "ood_auroc": 0.99197,
+  "fpr_at_95_tpr": 0.021092,
+  "rule_aligned_auroc": 0.99197,
+  "rule_aligned_fpr_at_95_tpr": 0.021092,
+  "raw_osr_auroc": 0.992527,
+  "raw_osr_fpr_at_95_tpr": 0.020648,
+  "known_leaf_acceptance_rate": 0.966538,
+  "unknown_leaf_rejection_rate": 0.968,
+  "rule_balanced_accuracy": 0.967269,
+  "rule_f1": 0.980261,
+  "num_id_calibration_samples": 8786,
+  "num_id_eval_holdout_samples": 8786,
+  "num_ood_calibration_samples": 1500,
+  "num_ood_eval_holdout_samples": 1500,
+  "ood_sources": {
+    "mango-leaf-disease-dataset": 2880,
+    "rice-leaf-diseases": 120
+  },
+  "id_eval_mean_osr_score": 0.921042,
+  "ood_eval_mean_osr_score": 0.552723
+}

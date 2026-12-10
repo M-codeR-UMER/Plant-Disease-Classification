@@ -1,13 +1,14 @@
-"""Evaluation results and visualization routes."""
+"""Version-aware evaluation results and visualization routes."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional, Tuple
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 
+from app.core.config import REPO_ROOT
 from app.schemas.prediction import FigureItem, FiguresResponse, ResultsResponse
 
 router = APIRouter(prefix="/api", tags=["Results"])
@@ -35,19 +36,62 @@ def _read_json(path: Path) -> Dict[str, Any]:
         return json.load(f)
 
 
-@router.get("/results", response_model=ResultsResponse)
-async def get_results(request: Request) -> ResultsResponse:
+def _resolve_version_dirs(
+    request: Request, version: Optional[str]
+) -> Tuple[Path, Path, str]:
+    """Return (results_dir, history_path, static_prefix) for v1.0.0, v2.0.0, or active default."""
     settings = request.app.state.settings
-    results_dir = settings.results_dir
-    artifacts_dir = settings.artifacts_dir
+    norm = version.strip().lower() if version else ""
+    if norm and not norm.startswith("v"):
+        norm = f"v{norm}"
+
+    if norm == "v1.0.0":
+        return (
+            REPO_ROOT / "results",
+            REPO_ROOT / "artifacts" / "training_history.json",
+            "/static/figures/v1.0.0",
+        )
+
+    if norm == "v2.0.0":
+        v2_res = (
+            REPO_ROOT / "results" / "v2.0.0"
+            if (REPO_ROOT / "results" / "v2.0.0" / "metrics.json").is_file()
+            else REPO_ROOT / "kaggle_output_v2" / "results"
+        )
+        v2_hist = (
+            v2_res / "training_history.json"
+            if (v2_res / "training_history.json").is_file()
+            else REPO_ROOT / "kaggle_output_v2" / "artifacts" / "training_history.json"
+        )
+        return v2_res, v2_hist, "/static/figures/v2.0.0"
+
+    return (
+        settings.results_dir,
+        settings.artifacts_dir / "training_history.json",
+        "/static/figures",
+    )
+
+
+@router.get("/results", response_model=ResultsResponse)
+async def get_results(
+    request: Request,
+    version: Optional[str] = Query(
+        default=None,
+        description="Optional model version (e.g. v1.0.0 or v2.0.0).",
+    ),
+) -> ResultsResponse:
+    results_dir, history_path, _ = _resolve_version_dirs(request, version)
 
     metrics = _read_json(results_dir / "metrics.json")
     if not metrics:
-        raise HTTPException(status_code=404, detail="Evaluation results not found.")
+        raise HTTPException(
+            status_code=404,
+            detail=f"Evaluation results not found for version '{version or 'default'}'.",
+        )
 
     return ResultsResponse(
         metrics=metrics,
-        training_history=_read_json(artifacts_dir / "training_history.json"),
+        training_history=_read_json(history_path),
         classification_report=_read_json(results_dir / "classification_report.json"),
         predictions=_read_json(results_dir / "predictions.json"),
         evaluation_summary=_read_json(results_dir / "evaluation_summary.json"),
@@ -55,9 +99,15 @@ async def get_results(request: Request) -> ResultsResponse:
 
 
 @router.get("/results/figures", response_model=FiguresResponse)
-async def get_result_figures(request: Request) -> FiguresResponse:
-    settings = request.app.state.settings
-    figures_dir = settings.results_dir / "figures"
+async def get_result_figures(
+    request: Request,
+    version: Optional[str] = Query(
+        default=None,
+        description="Optional model version (e.g. v1.0.0 or v2.0.0).",
+    ),
+) -> FiguresResponse:
+    results_dir, _, static_prefix = _resolve_version_dirs(request, version)
+    figures_dir = results_dir / "figures"
     if not figures_dir.exists():
         return FiguresResponse(count=0, figures=[])
 
@@ -68,7 +118,7 @@ async def get_result_figures(request: Request) -> FiguresResponse:
             FigureItem(
                 filename=path.name,
                 title=FIGURE_TITLES.get(path.name, path.stem.replace("_", " ").title()),
-                url=f"{base_url}/static/figures/{path.name}",
+                url=f"{base_url}{static_prefix}/{path.name}",
             )
         )
     return FiguresResponse(count=len(items), figures=items)

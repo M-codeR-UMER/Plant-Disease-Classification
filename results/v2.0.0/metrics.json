@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "accuracy": 0.994081,
+  "holdout_id_eval_accuracy": 0.99374,
+  "macro_precision": 0.994219,
+  "macro_recall": 0.993934,
+  "macro_f1": 0.994034,
+  "weighted_precision": 0.994188,
+  "weighted_recall": 0.994081,
+  "weighted_f1": 0.994093,
+  "best_epoch": 20,
+  "num_validation_samples": 17572,
+  "is_synthetic_ood_fallback": false,
+  "calibration_quality": "production_external_ood",
+  "leaf_detector_used": true,
+  "ood_auroc": 0.99197,
+  "fpr_at_95_tpr": 0.021092,
+  "raw_osr_auroc": 0.992527,
+  "known_leaf_acceptance_rate": 0.966538,
+  "unknown_leaf_rejection_rate": 0.968,
+  "rule_balanced_accuracy": 0.967269,
+  "rule_f1": 0.980261
+}
