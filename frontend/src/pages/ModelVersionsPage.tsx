@@ -8,15 +8,19 @@ export function ModelVersionsPage() {
     MODEL_VERSIONS.find((v) => v.id === selectedId) ?? MODEL_VERSIONS[0];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#122B1E] sm:text-3xl">
+        <div className="max-w-3xl">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#1B6B43]">
+            Release Registry &amp; Artifact Audit
+          </span>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight text-[#122B1E] sm:text-4xl lg:text-[2.65rem]">
             Model Versions &amp; Trained Weights
           </h1>
-          <p className="mt-1.5 text-base text-[#4A6355]">
-            Inspect each released model version, its closed-set and Open-Set OOD
-            evaluation metrics, calibrated thresholds, and weight artifacts.
+          <p className="mt-2 text-sm leading-relaxed text-[#3E5749] sm:text-base">
+            Compare v2.0.0 (two-stage YOLO11x leaf gate + Open-Set calibrated
+            CNN) against the v1.0.0 closed-set baseline, inspect thresholds, and
+            download verified weights.
           </p>
         </div>
 

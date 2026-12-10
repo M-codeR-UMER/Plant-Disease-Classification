@@ -67,15 +67,18 @@ export function PerformancePage() {
     : selectedVersion.bestEpoch;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#122B1E] sm:text-3xl">
+        <div className="max-w-3xl">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#1B6B43]">
+            Validation &amp; Open-Set Benchmarks
+          </span>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight text-[#122B1E] sm:text-4xl lg:text-[2.65rem]">
             Model Performance &amp; Evaluation
           </h1>
-          <p className="mt-1.5 text-base text-[#4A6355]">
+          <p className="mt-2 text-sm leading-relaxed text-[#3E5749] sm:text-base">
             Validation metrics for {selectedVersion.id} across{" "}
-            {valSamples.toLocaleString()} images (best checkpoint: {bestEpochLabel}).
+            <span className="font-mono tabular-nums">{valSamples.toLocaleString()}</span> images (best checkpoint: {bestEpochLabel}).
           </p>
         </div>
 

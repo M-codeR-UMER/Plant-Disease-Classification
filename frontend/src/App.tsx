@@ -25,9 +25,14 @@ export function App() {
       .catch(() => setBackendHealthy(false));
 
     api
-      .getResults()
+      .getResults("v2.0.0")
       .then((res) => setAccuracy(res.metrics.accuracy))
-      .catch(() => undefined);
+      .catch(() =>
+        api
+          .getResults()
+          .then((res) => setAccuracy(res.metrics.accuracy))
+          .catch(() => undefined)
+      );
   }, []);
 
   return (
@@ -38,7 +43,7 @@ export function App() {
         backendHealthy={backendHealthy}
       />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         {page === "home" && (
           <HomePage onNavigate={setPage} accuracy={accuracy} />
         )}
@@ -49,38 +54,37 @@ export function App() {
         {page === "about" && <AboutPage />}
       </main>
 
-      <footer className="mt-auto border-t border-[#D7E4D1] bg-white/80 backdrop-blur-sm">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-            {/* Brand & Student Info */}
+      <footer className="mt-auto border-t border-[#D7E4D1] bg-white">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-10">
+          <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1B6B43] text-white">
-                <Leaf className="h-4 w-4" />
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B6B43] text-white shadow-xs">
+                <Leaf className="h-5 w-5" />
               </span>
               <div>
-                <span className="block text-base font-bold text-[#122B1E]">
+                <span className="block text-base font-bold tracking-tight text-[#122B1E]">
                   PlantCare AI
                 </span>
-                <span className="block text-xs text-[#4A6355]">
-                  Custom CNN Plant Disease Detection
+                <span className="block text-xs font-medium text-[#4A6355]">
+                  Custom PyTorch CNN &amp; Open-Set Leaf Diagnostics
                 </span>
               </div>
             </div>
 
-            {/* Student Details */}
-            <div className="text-center text-sm leading-relaxed text-[#4A6355]">
+            <div className="text-center text-sm leading-relaxed text-[#3E5749]">
               <p className="font-semibold text-[#122B1E]">Muhammad Alber</p>
-              <p>Student ID: su92-bscsm-f23-353 · Section: BSCS-7A</p>
+              <p className="font-mono text-xs text-[#4A6355]">
+                Student ID: su92-bscsm-f23-353 · Section: BSCS-7A
+              </p>
             </div>
 
-            {/* Links & Attribution */}
             <div className="flex flex-col items-center gap-2 sm:items-end">
               <div className="flex items-center gap-2">
                 <a
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1.5 rounded-lg border border-[#D7E4D1] bg-[#F7F9F5] px-3 py-1.5 text-xs font-semibold text-[#1B6B43] transition-colors hover:bg-[#E7F0E3]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7E4D1] bg-[#F7F9F5] px-3.5 py-2 text-xs font-semibold text-[#1B6B43] transition-colors hover:bg-[#EDF3EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B43]"
                 >
                   <Github className="h-3.5 w-3.5" />
                   Source Code
@@ -89,7 +93,7 @@ export function App() {
                   href={`${GITHUB_URL}/releases`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1.5 rounded-lg border border-[#D7E4D1] bg-[#F7F9F5] px-3 py-1.5 text-xs font-semibold text-[#1B6B43] transition-colors hover:bg-[#E7F0E3]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D7E4D1] bg-[#F7F9F5] px-3.5 py-2 text-xs font-semibold text-[#1B6B43] transition-colors hover:bg-[#EDF3EA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B6B43]"
                 >
                   Releases
                 </a>

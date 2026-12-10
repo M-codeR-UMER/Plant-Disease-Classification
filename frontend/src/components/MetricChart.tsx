@@ -47,10 +47,10 @@ export function MetricChart({
   const ticks = [0, 0.25, 0.5, 0.75, 1];
 
   return (
-    <div className="rounded-2xl border border-[#D7E4D1] bg-white p-5 shadow-xs">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[#122B1E]">{title}</h3>
-        <div className="flex items-center gap-4 text-xs text-[#4A6355]">
+    <div className="rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-bold text-[#122B1E] sm:text-lg">{title}</h3>
+        <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-wider text-[#4A6355]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#1B6B43]" />
             Train
