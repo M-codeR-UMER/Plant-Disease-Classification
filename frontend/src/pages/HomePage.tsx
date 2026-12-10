@@ -17,7 +17,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ onNavigate, accuracy }: HomePageProps) {
-  const accDisplay = accuracy ? `${(accuracy * 100).toFixed(2)}%` : "99.61%";
+  const accDisplay = accuracy ? `${(accuracy * 100).toFixed(2)}%` : "99.41%";
 
   return (
     <div className="space-y-14">
@@ -73,9 +73,9 @@ export function HomePage({ onNavigate, accuracy }: HomePageProps) {
             icon: Database,
           },
           {
-            label: "Validation Accuracy",
+            label: "Validation Accuracy (v2.0.0)",
             value: accDisplay,
-            sub: "Achieved at Epoch 19",
+            sub: "Epoch 20 · 99.20% Open-Set AUROC",
             icon: ShieldCheck,
           },
           {

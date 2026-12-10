@@ -25,5 +25,7 @@ async def get_model_info(request: Request) -> ModelInfoResponse:
         in_channels=int(cfg.get("in_channels", 3)),
         image_size=int(cfg.get("image_size", 160)),
         total_parameters=cfg.get("total_parameters"),
+        open_set_enabled=model_service.open_set_enabled,
+        available_versions=model_service.available_versions,
         class_names=model_service.class_names,
     )

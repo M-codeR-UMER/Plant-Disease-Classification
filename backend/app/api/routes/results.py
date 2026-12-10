@@ -23,6 +23,8 @@ FIGURE_TITLES = {
     "overall_performance_summary.png": "Overall Model Performance Summary",
     "sample_predictions.png": "Sample Predictions (Test Folder)",
     "correct_incorrect_examples.png": "Correct & Incorrect Validation Examples",
+    "ood_score_distribution.png": "Held-Out Open-Set 3-Condition Decision Margin Distribution",
+    "ood_roc_curve.png": "Held-Out Open-Set Unknown Leaf Detection ROC Curve",
 }
 
 

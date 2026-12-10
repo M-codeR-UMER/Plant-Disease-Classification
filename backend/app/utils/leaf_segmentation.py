@@ -67,6 +67,16 @@ def apply_hsv_leaf_mask(
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel, iterations=1)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=2)
 
+    # Fill interior holes inside detected leaf outer contours so dark necrotic
+    # or white fungal disease lesions inside the leaf blade are never erased.
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    min_contour_area = max(64.0, 0.01 * float(mask.size))
+    valid_contours = [c for c in contours if cv2.contourArea(c) >= min_contour_area]
+    if valid_contours:
+        filled_mask = np.zeros_like(mask)
+        cv2.drawContours(filled_mask, valid_contours, -1, 255, thickness=cv2.FILLED)
+        mask = filled_mask
+
     fg_ratio = float(np.count_nonzero(mask)) / float(mask.size or 1)
     if fg_ratio < min_foreground_ratio:
         return crop_bgr, False

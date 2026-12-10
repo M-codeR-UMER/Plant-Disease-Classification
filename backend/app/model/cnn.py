@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from typing import List
+from typing import List, Tuple
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 
 class ConvBlock(nn.Module):
@@ -68,12 +69,26 @@ class PlantDiseaseCNN(nn.Module):
             nn.Linear(256, num_classes),
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward_backbone(self, x: torch.Tensor) -> torch.Tensor:
         x = self.block1(x)
         x = self.block2(x)
         x = self.block3(x)
         x = self.block4(x)
         x = self.block5(x)
         x = self.global_pool(x)
-        x = self.flatten(x)
-        return self.classifier(x)
+        return self.flatten(x)
+
+    def extract_features_and_logits(
+        self, x: torch.Tensor
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        pooled = self.forward_backbone(x)
+        h = self.classifier[0](pooled)
+        h = self.classifier[1](h)
+        h = self.classifier[2](h)
+        feat_norm = F.normalize(h, p=2, dim=1)
+        logits = self.classifier[4](self.classifier[3](h))
+        return feat_norm, logits
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        pooled = self.forward_backbone(x)
+        return self.classifier(pooled)

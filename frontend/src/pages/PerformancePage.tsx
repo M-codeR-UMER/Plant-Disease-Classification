@@ -1,4 +1,4 @@
-import { AlertCircle, Clock, Loader2, Maximize2, X } from "lucide-react";
+import { AlertCircle, Loader2, Maximize2, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MetricChart } from "../components/MetricChart";
 import { MODEL_VERSIONS } from "../data/modelVersions";
@@ -64,19 +64,11 @@ export function PerformancePage() {
     );
   }
 
-  if (error || !results) {
-    return (
-      <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
-        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-        <div>
-          <p className="font-semibold">Unable to Load Model Performance</p>
-          <p className="mt-1 text-xs">{error}</p>
-        </div>
-      </div>
-    );
-  }
-
-  const { metrics, training_history: history } = results;
+  const backendVersion = results?.metrics?.version
+    ? `v${String(results.metrics.version).replace(/^v/, "")}`
+    : "v1.0.0";
+  const showingLiveBackendData = results !== null && selectedVersion.id === backendVersion;
+  const openSet = selectedVersion.openSetMetrics;
 
   return (
     <div className="space-y-8">
@@ -86,13 +78,13 @@ export function PerformancePage() {
             Model Performance &amp; Evaluation
           </h1>
           <p className="mt-1.5 text-base text-[#4A6355]">
-            {selectedVersion.status === "released"
-              ? `Actual validation metrics for ${selectedVersion.id} recorded on ${metrics.num_validation_samples.toLocaleString()} images (best checkpoint at Epoch ${metrics.best_epoch}).`
-              : `Viewing planned configuration for ${selectedVersion.id}.`}
+            {showingLiveBackendData && results
+              ? `Live backend evaluation for ${selectedVersion.id} across ${results.metrics.num_validation_samples.toLocaleString()} validation images (best checkpoint: Epoch ${results.metrics.best_epoch}).`
+              : `Recorded Kaggle GPU evaluation metrics for ${selectedVersion.id} (${selectedVersion.bestEpoch}).`}
           </p>
         </div>
 
-        <div className="w-full sm:w-80">
+        <div className="w-full sm:w-96">
           <label
             htmlFor="perf-version-select"
             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#4A6355]"
@@ -114,61 +106,54 @@ export function PerformancePage() {
         </div>
       </div>
 
-      {selectedVersion.status !== "released" ? (
-        <div className="space-y-4 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950">
-          <div className="flex items-center gap-2.5">
-            <Clock className="h-5 w-5 text-amber-700" />
-            <h2 className="text-lg font-bold">
-              {selectedVersion.id} · Upcoming Model Release
-            </h2>
+      {error && !results && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <div>
+            <p className="font-semibold">Live Backend Offline — Showing Verified Exported Metrics</p>
+            <p className="mt-0.5 text-xs">{error}</p>
           </div>
-          <p className="text-sm leading-relaxed text-amber-900">
-            {selectedVersion.notes}
-          </p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-sm">
-              <span className="text-xs font-bold uppercase text-amber-700">
-                Planned Input Size
-              </span>
-              <p className="mt-1 font-mono font-bold text-[#122B1E]">
-                {selectedVersion.inputSize}
-              </p>
-            </div>
-            <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-sm">
-              <span className="text-xs font-bold uppercase text-amber-700">
-                Planned Schedule
-              </span>
-              <p className="mt-1 font-mono font-bold text-[#122B1E]">
-                {selectedVersion.epochsTrained}
-              </p>
-            </div>
-            <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-sm">
-              <span className="text-xs font-bold uppercase text-amber-700">
-                Weights Artifact
-              </span>
-              <p className="mt-1 font-mono font-bold text-[#122B1E]">
-                {selectedVersion.weightsFile}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSelectedVersionId("v1.0.0")}
-            className="rounded-xl bg-[#1B6B43] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#145333]"
-          >
-            View Active v1.0.0 Metrics
-          </button>
         </div>
-      ) : (
-        <>
+      )}
 
-      {/* Summary Cards */}
+      {/* Closed-Set Classification Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Validation Accuracy", val: `${(metrics.accuracy * 100).toFixed(2)}%` },
-          { label: "Macro Precision", val: `${(metrics.macro_precision * 100).toFixed(2)}%` },
-          { label: "Macro Recall", val: `${(metrics.macro_recall * 100).toFixed(2)}%` },
-          { label: "Macro F1 Score", val: `${(metrics.macro_f1 * 100).toFixed(2)}%` },
+          {
+            label: "Validation Accuracy",
+            val:
+              showingLiveBackendData && results
+                ? `${(results.metrics.accuracy * 100).toFixed(2)}%`
+                : selectedVersion.valAccuracy,
+            sub:
+              selectedVersion.holdoutAccuracy
+                ? `Holdout ID Eval: ${selectedVersion.holdoutAccuracy}`
+                : `Best at ${selectedVersion.bestEpoch}`,
+          },
+          {
+            label: "Macro Precision",
+            val:
+              showingLiveBackendData && results
+                ? `${(results.metrics.macro_precision * 100).toFixed(2)}%`
+                : selectedVersion.macroPrecision,
+            sub: `Weighted: ${selectedVersion.weightedPrecision}`,
+          },
+          {
+            label: "Macro Recall",
+            val:
+              showingLiveBackendData && results
+                ? `${(results.metrics.macro_recall * 100).toFixed(2)}%`
+                : selectedVersion.macroRecall,
+            sub: `Weighted: ${selectedVersion.weightedRecall}`,
+          },
+          {
+            label: "Macro F1 Score",
+            val:
+              showingLiveBackendData && results
+                ? `${(results.metrics.macro_f1 * 100).toFixed(2)}%`
+                : selectedVersion.macroF1,
+            sub: `Weighted F1: ${selectedVersion.weightedF1}`,
+          },
         ].map((card) => (
           <div
             key={card.label}
@@ -180,76 +165,114 @@ export function PerformancePage() {
             <p className="mt-2 font-mono text-3xl font-bold text-[#1B6B43]">
               {card.val}
             </p>
+            <p className="mt-1 text-xs text-[#4A6355]">{card.sub}</p>
           </div>
         ))}
       </div>
 
-      {/* Interactive Training Curves */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <MetricChart
-          title="Training vs Validation Accuracy"
-          trainValues={history.train_acc}
-          valValues={history.val_acc}
-          yLabel="Accuracy"
-          formatAsPercent
-        />
-        <MetricChart
-          title="Training vs Validation Loss"
-          trainValues={history.train_loss}
-          valValues={history.val_loss}
-          yLabel="Cross-Entropy Loss"
-        />
-      </div>
+      {/* Open-Set OOD Evaluation Section (v2.0.0) */}
+      {openSet && (
+        <div className="space-y-4 rounded-2xl border border-[#C4D7BE] bg-white p-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-5 w-5 text-[#1B6B43]" />
+              <h2 className="text-lg font-bold text-[#122B1E]">
+                Open-Set Unknown Leaf Calibration &amp; Holdout Metrics ({selectedVersion.id})
+              </h2>
+            </div>
+            <span className="rounded-full bg-[#E7F0E3] px-3 py-1 font-mono text-xs font-bold text-[#1B6B43]">
+              {openSet.evaluationProtocol}
+            </span>
+          </div>
 
-      {/* Architecture Summary */}
-      {modelInfo && (
-        <div className="rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs">
-          <h2 className="text-lg font-bold text-[#122B1E]">
-            Custom Architecture Summary
-          </h2>
-          <div className="mt-4 grid gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
-            <div>
-              <span className="text-xs text-[#4A6355]">Model</span>
-              <p className="font-mono font-semibold text-[#122B1E]">
-                {modelInfo.model_name}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-[#4A6355]">Pretrained</span>
-              <p className="font-mono font-semibold text-[#122B1E]">
-                {modelInfo.pretrained ? "Yes" : "No (From Scratch)"}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-[#4A6355]">Input Shape</span>
-              <p className="font-mono font-semibold text-[#122B1E]">
-                {modelInfo.in_channels}×{modelInfo.image_size}×{modelInfo.image_size}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-[#4A6355]">Output Classes</span>
-              <p className="font-mono font-semibold text-[#122B1E]">
-                {modelInfo.num_classes}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-[#4A6355]">Parameters</span>
-              <p className="font-mono font-semibold text-[#122B1E]">
-                {modelInfo.total_parameters?.toLocaleString() ?? "2,167,046"}
-              </p>
-            </div>
-            <div>
-              <span className="text-xs text-[#4A6355]">Weighted F1</span>
-              <p className="font-mono font-semibold text-[#1B6B43]">
-                {(metrics.weighted_f1 * 100).toFixed(2)}%
-              </p>
-            </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Rule-Aligned AUROC", val: openSet.ruleAlignedAuroc, sub: `Raw OSR AUROC: ${openSet.rawOsrAuroc}` },
+              { label: "FPR @ 95% TPR (np.interp)", val: openSet.ruleAlignedFpr95, sub: "Held-out unknown leaf leakage" },
+              { label: "Known Leaf Acceptance", val: openSet.knownLeafAcceptanceRate, sub: `${openSet.idEvalSamples.toLocaleString()} held-out ID leaves` },
+              { label: "Unknown Leaf Rejection", val: openSet.unknownLeafRejectionRate, sub: `${openSet.oodEvalSamples.toLocaleString()} held-out OOD leaves` },
+              { label: "Rule Balanced Accuracy", val: openSet.ruleBalancedAccuracy, sub: "3-condition operating point" },
+              { label: "Rule F1 Score", val: openSet.ruleF1, sub: "Known vs. unrecognized F1" },
+              { label: "Calibrated Temp (T)", val: openSet.temperature, sub: "Fitted strictly on ID_cal" },
+              { label: "Open-Set Thresholds", val: `OSR ≥ ${openSet.osrThreshold}`, sub: `Prob ≥ ${openSet.minCalibratedProb} · Cos ≥ ${openSet.minCosineSimilarity}` },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-[#E5EDE1] bg-[#F7F9F5] p-4"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#4A6355]">
+                  {item.label}
+                </span>
+                <p className="mt-1.5 font-mono text-xl font-bold text-[#122B1E]">
+                  {item.val}
+                </p>
+                <p className="mt-1 text-xs text-[#4A6355]">{item.sub}</p>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
+      {/* Interactive Training Curves (when live backend matches selected version) */}
+      {showingLiveBackendData && results && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <MetricChart
+            title={`Training vs Validation Accuracy (${selectedVersion.id})`}
+            trainValues={results.training_history.train_acc}
+            valValues={results.training_history.val_acc}
+            yLabel="Accuracy"
+            formatAsPercent
+          />
+          <MetricChart
+            title={`Training vs Validation Loss (${selectedVersion.id})`}
+            trainValues={results.training_history.train_loss}
+            valValues={results.training_history.val_loss}
+            yLabel="Loss"
+          />
+        </div>
+      )}
+
+      {/* Architecture Summary */}
+      <div className="rounded-2xl border border-[#D7E4D1] bg-white p-6 shadow-xs">
+        <h2 className="text-lg font-bold text-[#122B1E]">
+          Architecture Summary ({selectedVersion.id})
+        </h2>
+        <div className="mt-4 grid gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
+          <div>
+            <span className="text-xs text-[#4A6355]">Model</span>
+            <p className="font-mono font-semibold text-[#122B1E]">
+              {modelInfo?.model_name ?? "PlantDiseaseCNN"}
+            </p>
+          </div>
+          <div>
+            <span className="text-xs text-[#4A6355]">Pretrained</span>
+            <p className="font-mono font-semibold text-[#122B1E]">No (From Scratch)</p>
+          </div>
+          <div>
+            <span className="text-xs text-[#4A6355]">Input Shape</span>
+            <p className="font-mono font-semibold text-[#122B1E]">3×160×160</p>
+          </div>
+          <div>
+            <span className="text-xs text-[#4A6355]">Output Classes</span>
+            <p className="font-mono font-semibold text-[#122B1E]">38</p>
+          </div>
+          <div>
+            <span className="text-xs text-[#4A6355]">Parameters</span>
+            <p className="font-mono font-semibold text-[#122B1E]">
+              {selectedVersion.parameters}
+            </p>
+          </div>
+          <div>
+            <span className="text-xs text-[#4A6355]">Weighted F1</span>
+            <p className="font-mono font-semibold text-[#1B6B43]">
+              {selectedVersion.weightedF1}
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Evaluation PNG Gallery */}
-      {figures && figures.figures.length > 0 && (
+      {showingLiveBackendData && figures && figures.figures.length > 0 && (
         <div className="space-y-4">
           <h2 className="text-lg font-bold text-[#122B1E]">
             Generated Evaluation Figures ({figures.count})
@@ -287,9 +310,6 @@ export function PerformancePage() {
             ))}
           </div>
         </div>
-      )}
-
-        </>
       )}
 
       {lightboxUrl && (

@@ -384,20 +384,75 @@ export function DetectPage() {
             </div>
           )}
 
-          {result && result.status === "rejected" && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          {result && (result.status === "not_a_leaf" || result.status === "rejected") && (
+            <div className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 p-5 text-sm text-red-950">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
               <div>
-                <p className="text-base font-bold">Leaf Gate Rejected Image</p>
-                <p className="mt-1 text-sm leading-relaxed text-amber-900">
+                <p className="text-base font-bold">Non-Leaf Image Rejected (Stage-0 Gate)</p>
+                <p className="mt-1 text-sm leading-relaxed text-red-900">
                   {result.message ||
-                    "No leaf detected. Please upload a clear leaf image."}
+                    "No plant leaf detected. Please upload a clear photograph containing a plant leaf."}
+                </p>
+                <p className="mt-2 font-mono text-xs text-red-800">
+                  Status: not_a_leaf · PlantDiseaseCNN bypassed ({result.inference_time_ms} ms)
                 </p>
               </div>
             </div>
           )}
 
-          {result && result.status !== "rejected" && (
+          {result && result.status === "unrecognized" && (
+            <div className="space-y-5">
+              {result.masked_leaf_base64 && (
+                <div className="rounded-2xl border border-[#D7E4D1] bg-[#F7F9F5] p-4">
+                  <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#4A6355]">
+                    <span>Extracted Leaf Crop</span>
+                    <span>
+                      {result.hsv_mask_applied ? "HSV Preview Mask" : "Padded BBox Crop"}
+                    </span>
+                  </div>
+                  <img
+                    src={result.masked_leaf_base64}
+                    alt="Extracted leaf crop"
+                    className="mx-auto max-h-44 rounded-xl border border-[#D7E4D1] bg-black object-contain"
+                  />
+                </div>
+              )}
+
+              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-700 px-3 py-1 text-xs font-bold text-white">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    Unrecognizable Class (Outside 38 Trained Classes)
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-mono text-xs text-amber-900">
+                    <Clock className="h-3.5 w-3.5" />
+                    {result.inference_time_ms} ms
+                  </span>
+                </div>
+
+                <h3 className="mt-3 text-xl font-extrabold text-[#122B1E]">
+                  Unknown Plant Species or Untrained Condition
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-amber-900">
+                  {result.message ||
+                    "A valid leaf was detected and cropped, but Open-Set calibration determined it does not belong to any of the 38 supported classes."}
+                </p>
+                <p className="mt-3 font-mono text-xs text-amber-900">
+                  OSR Score: <strong>{(result.osr_score ?? 0).toFixed(3)}</strong> · Cosine Sim:{" "}
+                  <strong>{(result.cosine_similarity ?? 0).toFixed(3)}</strong> · Margin:{" "}
+                  <strong>{(result.decision_margin ?? 0).toFixed(3)}</strong>
+                  {typeof result.num_leaves_evaluated === "number" && result.num_leaves_evaluated > 0
+                    ? ` · Leaves Checked: ${result.num_leaves_evaluated}`
+                    : ""}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {result &&
+            result.status !== "not_a_leaf" &&
+            result.status !== "rejected" &&
+            result.status !== "unrecognized" && (
             <div className="space-y-5">
               {result.masked_leaf_base64 && (
                 <div className="rounded-2xl border border-[#D7E4D1] bg-[#F7F9F5] p-4">

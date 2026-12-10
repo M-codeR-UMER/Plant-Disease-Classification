@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Download, ExternalLink, Package } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, Package, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { MODEL_VERSIONS } from "../data/modelVersions";
 
@@ -15,12 +15,12 @@ export function ModelVersionsPage() {
             Model Versions &amp; Trained Weights
           </h1>
           <p className="mt-1.5 text-base text-[#4A6355]">
-            Select a model version to inspect its architecture, validation
-            performance, and downloadable weight artifacts.
+            Inspect each released model version, its closed-set and Open-Set OOD
+            evaluation metrics, calibrated thresholds, and weight artifacts.
           </p>
         </div>
 
-        <div className="w-full sm:w-80">
+        <div className="w-full sm:w-96">
           <label
             htmlFor="model-version-select"
             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#4A6355]"
@@ -55,7 +55,7 @@ export function ModelVersionsPage() {
               </h2>
               <p className="text-sm text-[#4A6355]">
                 Release Date: {selected.releaseDate} · Best Checkpoint:{" "}
-                {selected.bestEpoch}
+                {selected.bestEpoch} · {selected.epochsTrained}
               </p>
             </div>
           </div>
@@ -66,9 +66,9 @@ export function ModelVersionsPage() {
               Active Production Release
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-800">
-              <Clock className="h-4 w-4" />
-              Planned / Future Upload
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-700">
+              <CheckCircle2 className="h-4 w-4" />
+              Baseline Release
             </span>
           )}
         </div>
@@ -77,11 +77,17 @@ export function ModelVersionsPage() {
           {selected.notes}
         </p>
 
+        {/* Closed-Set Classification Metrics */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["Validation Accuracy", selected.valAccuracy],
-            ["Macro F1 Score", selected.macroF1],
-            ["Parameters", selected.parameters],
+            [
+              selected.holdoutAccuracy ? "Val / Holdout Accuracy" : "Validation Accuracy",
+              selected.holdoutAccuracy
+                ? `${selected.valAccuracy} / ${selected.holdoutAccuracy}`
+                : selected.valAccuracy,
+            ],
+            ["Macro Precision / Recall / F1", `${selected.macroPrecision} / ${selected.macroRecall} / ${selected.macroF1}`],
+            ["Weighted F1 Score", selected.weightedF1],
             ["Weights Artifact", `${selected.weightsFile} (${selected.weightsSize})`],
           ].map(([k, v]) => (
             <div
@@ -98,36 +104,76 @@ export function ModelVersionsPage() {
           ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          {selected.status === "released" ? (
-            <>
-              <a
-                href={selected.directDownloadUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1B6B43] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#145333]"
-              >
-                <Download className="h-4 w-4" />
-                Download {selected.weightsFile}
-              </a>
-              <a
-                href={selected.releaseUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#D7E4D1] bg-[#F7F9F5] px-4 py-2.5 text-sm font-semibold text-[#1B6B43] transition-colors hover:bg-[#E7F0E3]"
-              >
-                View GitHub Release Page
-                <ExternalLink className="h-4 w-4" />
-              </a>
-            </>
-          ) : (
-            <div className="w-full rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              This version slot is reserved for a future model release. Once
-              trained and uploaded to GitHub Releases, its weights download link
-              and evaluation metrics will become active here and on Model
-              Performance.
+        {/* Open-Set OOD Calibration & Holdout Metrics (v2.0.0) */}
+        {selected.openSetMetrics && (
+          <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-[#1B6B43]" />
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#122B1E]">
+                  Held-Out Open-Set OOD Calibration ({selected.openSetMetrics.evaluationProtocol})
+                </h3>
+              </div>
+              <span className="rounded-full bg-emerald-700 px-2.5 py-1 font-mono text-[11px] font-bold text-white">
+                Production External OOD · YOLO11x Crop Active
+              </span>
             </div>
-          )}
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                ["Rule-Aligned AUROC", selected.openSetMetrics.ruleAlignedAuroc],
+                ["FPR @ 95% TPR", selected.openSetMetrics.ruleAlignedFpr95],
+                ["Known Leaf Acceptance", selected.openSetMetrics.knownLeafAcceptanceRate],
+                ["Unknown Leaf Rejection", selected.openSetMetrics.unknownLeafRejectionRate],
+                ["Rule Balanced Accuracy", selected.openSetMetrics.ruleBalancedAccuracy],
+                ["Rule F1 Score", selected.openSetMetrics.ruleF1],
+                ["Calibrated Temperature T", selected.openSetMetrics.temperature],
+                [
+                  "3-Condition Thresholds",
+                  `OSR≥${selected.openSetMetrics.osrThreshold} · P≥${selected.openSetMetrics.minCalibratedProb} · Cos≥${selected.openSetMetrics.minCosineSimilarity}`,
+                ],
+              ].map(([k, v]) => (
+                <div
+                  key={k}
+                  className="rounded-xl border border-emerald-200/80 bg-white p-3.5"
+                >
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#4A6355]">
+                    {k}
+                  </span>
+                  <p className="mt-1 font-mono text-sm font-bold text-[#122B1E]">
+                    {v}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-3 text-xs text-[#3E5749]">
+              Evaluated on {selected.openSetMetrics.idEvalSamples.toLocaleString()} held-out known validation leaves vs.{" "}
+              {selected.openSetMetrics.oodEvalSamples.toLocaleString()} held-out unknown leaves ({selected.openSetMetrics.oodSourcesSummary}; validation leaf crop rate{" "}
+              {selected.openSetMetrics.valLeafCropRate}, OOD crop rate {selected.openSetMetrics.oodLeafCropRate}).
+            </p>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href={selected.directDownloadUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1B6B43] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#145333]"
+          >
+            <Download className="h-4 w-4" />
+            Download {selected.weightsFile}
+          </a>
+          <a
+            href={selected.releaseUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#D7E4D1] bg-[#F7F9F5] px-4 py-2.5 text-sm font-semibold text-[#1B6B43] transition-colors hover:bg-[#E7F0E3]"
+          >
+            View GitHub Release Page
+            <ExternalLink className="h-4 w-4" />
+          </a>
         </div>
       </div>
 
@@ -135,7 +181,7 @@ export function ModelVersionsPage() {
       <div className="overflow-hidden rounded-2xl border border-[#D7E4D1] bg-white shadow-xs">
         <div className="border-b border-[#E5EDE1] px-6 py-4">
           <h2 className="text-lg font-bold text-[#122B1E]">
-            Version History &amp; Roadmap
+            Released Model Comparison
           </h2>
         </div>
         <div className="overflow-x-auto">
@@ -144,9 +190,10 @@ export function ModelVersionsPage() {
               <tr>
                 <th className="px-6 py-3">Version</th>
                 <th className="px-6 py-3">Status</th>
-                <th className="px-6 py-3">Input Size</th>
                 <th className="px-6 py-3">Val Accuracy</th>
                 <th className="px-6 py-3">Macro F1</th>
+                <th className="px-6 py-3">Open-Set AUROC</th>
+                <th className="px-6 py-3">Unknown Leaf Reject</th>
                 <th className="px-6 py-3">Weights</th>
               </tr>
             </thead>
@@ -161,13 +208,18 @@ export function ModelVersionsPage() {
                 >
                   <td className="px-6 py-3.5 font-mono text-[#122B1E]">{v.id}</td>
                   <td className="px-6 py-3.5">
-                    {v.status === "released" ? "Released" : "Planned"}
+                    {v.status === "released" ? "Active Production" : "Baseline"}
                   </td>
-                  <td className="px-6 py-3.5 font-mono">{v.inputSize}</td>
                   <td className="px-6 py-3.5 font-mono text-[#1B6B43]">
                     {v.valAccuracy}
                   </td>
                   <td className="px-6 py-3.5 font-mono">{v.macroF1}</td>
+                  <td className="px-6 py-3.5 font-mono text-[#1B6B43]">
+                    {v.openSetMetrics?.ruleAlignedAuroc ?? "Closed-Set Only"}
+                  </td>
+                  <td className="px-6 py-3.5 font-mono">
+                    {v.openSetMetrics?.unknownLeafRejectionRate ?? "N/A"}
+                  </td>
                   <td className="px-6 py-3.5 font-mono text-xs">{v.weightsFile}</td>
                 </tr>
               ))}

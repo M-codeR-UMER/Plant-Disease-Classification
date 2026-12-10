@@ -17,7 +17,11 @@ async def predict_disease(
     file: UploadFile = File(...),
     include_masked: bool = Query(
         default=False,
-        description="When true, includes the cropped & HSV-masked leaf preview as base64.",
+        description="When true, includes the cropped & optional HSV-masked leaf preview as base64.",
+    ),
+    version: str | None = Query(
+        default=None,
+        description="Optional model version selector (e.g. v1.0.0 or v2.0.0).",
     ),
 ) -> PredictionResponse:
     settings = request.app.state.settings
@@ -51,6 +55,7 @@ async def predict_disease(
             raw_bytes,
             filename=filename,
             include_masked=include_masked,
+            version=version,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

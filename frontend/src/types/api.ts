@@ -7,11 +7,13 @@ export interface TopPrediction {
 }
 
 export interface PredictionResponse {
-  status?: "accepted" | "rejected";
+  status?: "not_a_leaf" | "unrecognized" | "accepted" | "rejected";
   message?: string | null;
   leaf_detected?: boolean;
+  is_known?: boolean | null;
   leaf_confidence?: number | null;
   bounding_box?: number[] | null;
+  num_leaves_evaluated?: number;
   hsv_mask_applied?: boolean;
   masked_leaf_base64?: string | null;
 
@@ -20,6 +22,11 @@ export interface PredictionResponse {
   disease?: string | null;
   is_healthy?: boolean | null;
   confidence?: number | null;
+  osr_score?: number | null;
+  cosine_similarity?: number | null;
+  energy_score?: number | null;
+  decision_margin?: number | null;
+  model_version?: string | null;
   top_3: TopPrediction[];
   inference_time_ms: number;
   filename?: string;
@@ -57,7 +64,9 @@ export interface FiguresResponse {
 }
 
 export interface EvaluationMetrics {
+  version?: string;
   accuracy: number;
+  holdout_id_eval_accuracy?: number;
   macro_precision: number;
   macro_recall: number;
   macro_f1: number;
@@ -66,6 +75,16 @@ export interface EvaluationMetrics {
   weighted_f1: number;
   best_epoch: number;
   num_validation_samples: number;
+  is_synthetic_ood_fallback?: boolean;
+  calibration_quality?: string;
+  leaf_detector_used?: boolean;
+  ood_auroc?: number;
+  fpr_at_95_tpr?: number;
+  raw_osr_auroc?: number;
+  known_leaf_acceptance_rate?: number;
+  unknown_leaf_rejection_rate?: number;
+  rule_balanced_accuracy?: number;
+  rule_f1?: number;
 }
 
 export interface TrainingHistory {

@@ -8,6 +8,8 @@ ENV/
 .dataset/
 /data/
 kaggle_output/
+kaggle_output_v2/
+yolo-plant-leaf-detection/
 *.zip
 *.tar.gz
 *.7z
@@ -55,6 +57,8 @@ frontend/dist/
 frontend/.env
 frontend/tsconfig.tsbuildinfo
 kaggle_output/
+kaggle_output_v2/
+yolo-plant-leaf-detection/
 results/figures/sample_predictions.png
 uploads/
 backend/uploads/

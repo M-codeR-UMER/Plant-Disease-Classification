@@ -1,1 +1,5 @@
-1. kaggle kernels init -p ./kaggle_nb
+1. Copy-Item .\yolo11x_leaf.pt .\kaggle_leaf_detector_input\yolo11x_leaf.pt
+2. kaggle datasets create -p ./kaggle_leaf_detector_input
+3. kaggle kernels push -p ./kaggle_nb_v2
+4. kaggle kernels status albermalikmalber/plant-disease-classification-v2
+5. kaggle kernels output albermalikmalber/plant-disease-classification-v2 -p ./kaggle_output_v2

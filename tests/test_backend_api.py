@@ -83,6 +83,23 @@ def main() -> None:
             f"({pred['confidence']*100:.2f}% in {pred['inference_time_ms']} ms)"
         )
 
+        if health.get("leaf_detector_loaded"):
+            import io
+            from PIL import Image
+
+            non_leaf_buf = io.BytesIO()
+            Image.new("RGB", (320, 320), color=(25, 40, 170)).save(non_leaf_buf, format="JPEG")
+            r_non_leaf = requests.post(
+                f"{BASE_URL}/api/predict",
+                files={"file": ("non_leaf.jpg", non_leaf_buf.getvalue(), "image/jpeg")},
+                timeout=15,
+            )
+            assert r_non_leaf.status_code == 200, r_non_leaf.text
+            nl_json = r_non_leaf.json()
+            assert nl_json["status"] == "not_a_leaf", nl_json
+            assert nl_json["leaf_detected"] is False, nl_json
+            print("Live FastAPI /api/predict non-leaf gate check passed (status=not_a_leaf)!")
+
         r_bad = requests.post(
             f"{BASE_URL}/api/predict",
             files={"file": ("corrupt.jpg", b"not-a-real-image", "image/jpeg")},
@@ -104,7 +121,7 @@ def main() -> None:
         r_fig = requests.get(f"{BASE_URL}/api/results/figures", timeout=5)
         assert r_fig.status_code == 200, r_fig.text
         figs = r_fig.json()
-        assert figs["count"] == 10, f"Expected 10 figures, got {figs['count']}"
+        assert figs["count"] in (10, 12), f"Expected 10 or 12 figures, got {figs['count']}"
 
         # Test document/slide upload, listing, direct static serving, and path traversal guard
         r_up = requests.post(

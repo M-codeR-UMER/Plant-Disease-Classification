@@ -1,0 +1,19 @@
+{
+  "id": "albermalikmalber/plant-disease-classification-v2",
+  "title": "Plant Disease Classification v2",
+  "code_file": "plant-disease-classification-v2.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "vipoooool/new-plant-diseases-dataset",
+    "aryashah2k/mango-leaf-disease-dataset",
+    "vbookshelf/rice-leaf-diseases",
+    "albermalikmalber/yolo11x-plant-leaf-detector"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

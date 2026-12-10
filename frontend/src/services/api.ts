@@ -54,10 +54,14 @@ export const api = {
   getModelInfo: () => requestJson<ModelInfoResponse>("/api/model-info"),
   getResults: () => requestJson<ResultsResponse>("/api/results"),
   getFigures: () => requestJson<FiguresResponse>("/api/results/figures"),
-  predictDisease: (file: File, includeMasked = false) => {
+  predictDisease: (file: File, includeMasked = false, version?: string) => {
     const formData = new FormData();
     formData.append("file", file);
-    const query = includeMasked ? "?include_masked=true" : "";
+    const params = new URLSearchParams();
+    if (includeMasked) params.set("include_masked", "true");
+    if (version) params.set("version", version);
+    const qs = params.toString();
+    const query = qs ? `?${qs}` : "";
     return requestJson<PredictionResponse>(`/api/predict${query}`, {
       method: "POST",
       body: formData,
